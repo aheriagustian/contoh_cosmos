@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Center for SME - Pusat Pengembangan UMKM Indonesia</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-blue: #1e3a8a;
+            --secondary-blue: #3b82f6;
+            --accent-gold: #f59e0b;
+            --dark-blue: #0f172a;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Header */
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        
+        .nav-link {
+            position: relative;
+            color: #4b5563;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary-blue);
+        }
+        
+        .nav-link.active {
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+        
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent-gold);
+            border-radius: 2px;
+        }
+        
+        /* Hero */
+        .hero-gradient {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+        }
+        
+        .hero-text {
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Cards */
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Footer */
+        .footer-gradient {
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #111827 100%);
+        }
+        
+        /* Loading */
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Page Transitions */
+        .page-enter {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .page-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        
+        /* Content Styles */
+        .content-container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+        
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary-blue) 0%, var(--primary-blue) 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Mobile Menu */
+        .mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+        
+        .mobile-overlay {
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Typography */
+        .prose h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 1rem;
+        }
+        
+        .prose h2 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 2rem 0 1rem;
+        }
+        
+        .prose h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #374151;
+            margin: 1.5rem 0 0.75rem;
+        }
+        
+        .prose p {
+            color: #4b5563;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+        
+        .prose ul, .prose ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .prose li {
+            color: #4b5563;
+            line-height: 1.7;
+            margin-bottom: 0.5rem;
+        }
+        
+        .prose a {
+            color: var(--secondary-blue);
+            text-decoration: none;
+        }
+        
+        .prose a:hover {
+            text-decoration: underline;
+        }
+        
+        .prose blockquote {
+            border-left: 4px solid var(--accent-gold);
+            padding-left: 1.5rem;
+            margin: 1.5rem 0;
+            font-style: italic;
+            color: #6b7280;
+        }
+        
+        /* Article Grid */
+        .article-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .article-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-primary {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .badge-secondary {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+        
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="header">
+        <div class="content-container">
+            <nav class="flex items-center justify-between py-4 px-6">
+                <!-- Logo -->
+                <a href="#/" class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">CSME</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">Center for SME</h1>
+                        <p class="text-xs text-gray-600">Empowering Indonesian SMEs</p>
+                    </div>
+                </a>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#/" class="nav-link active">Home</a>
+                    <a href="#/about" class="nav-link">Tentang</a>
+                    <a href="#/publications" class="nav-link">Publikasi</a>
+                    <a href="#/research" class="nav-link">Riset</a>
+                    <a href="#/events" class="nav-link">Agenda</a>
+                    <a href="#/contact" class="nav-link">Kontak</a>
+                    <a href="dashboard.html" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                        Dashboard
+                    </a>
+                </div>
+                
+                <!-- Mobile Menu Button -->
+                <button class="md:hidden text-gray-700" id="mobileMenuButton">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </nav>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div class="mobile-menu fixed inset-y-0 left-0 w-64 bg-white shadow-xl z-50 md:hidden">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-8">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold">CS</span>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-gray-900">CF SME</h2>
+                            <p class="text-xs text-gray-600">Menu</p>
+                        </div>
+                    </div>
+                    <button id="closeMobileMenu" class="text-gray-500">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-4">
+                    <a href="#/" class="block py-3 px-4 rounded-lg bg-blue-50 text-blue-700 font-medium">
+                        <i class="fas fa-home mr-3"></i> Home
+                    </a>
+                    <a href="#/about" class="block py-3 px-4 rounded-lg hover:bg-gray-100 text-gray-700">
+                        <i class="fas fa-info-circle mr-3"></i> Tentang
+                    </a>
+                    <a href="#/publications" class="block py-3 px-4 rounded-lg hover:bg-gray-100 text-gray-700">
+                        <i class="fas fa-book mr-3"></i> Publikasi
+                    </a>
+                    <a href="#/research" class="block py-3 px-4 rounded-lg hover:bg-gray-100 text-gray-700">
+                        <i class="fas fa-flask mr-3"></i> Riset
+                    </a>
+                    <a href="#/events" class="block py-3 px-4 rounded-lg hover:bg-gray-100 text-gray-700">
+                        <i class="fas fa-calendar-alt mr-3"></i> Agenda
+                    </a>
+                    <a href="#/contact" class="block py-3 px-4 rounded-lg hover:bg-gray-100 text-gray-700">
+                        <i class="fas fa-envelope mr-3"></i> Kontak
+                    </a>
+                    <div class="pt-4 border-t">
+                        <a href="dashboard.html" class="block py-3 px-4 rounded-lg bg-blue-600 text-white text-center font-medium">
+                            <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Overlay -->
+        <div class="mobile-overlay fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden" id="mobileOverlay"></div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="flex-1 pt-20" id="app">
+        <!-- Content will be dynamically loaded here -->
+    </main>
+    
+    <!-- Footer -->
+    <footer class="footer-gradient text-white py-12">
+        <div class="content-container px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- About Column -->
+                <div>
+                    <div class="flex items-center mb-6">
+                        <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center mr-3">
+                            <span class="text-blue-600 font-bold">CSME</span>
+                        </div>
+                        <h3 class="text-xl font-bold">Center for SME</h3>
+                    </div>
+                    <p class="text-gray-300 mb-4">
+                        Pusat penelitian dan pengembangan untuk mendukung pertumbuhan UMKM Indonesia menuju daya saing global.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-300 hover:text-white">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white">
+                            <i class="fab fa-linkedin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white">
+                            <i class="fab fa-youtube text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6">Tautan Cepat</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#/" class="text-gray-300 hover:text-white">Home</a></li>
+                        <li><a href="#/about" class="text-gray-300 hover:text-white">Tentang Kami</a></li>
+                        <li><a href="#/publications" class="text-gray-300 hover:text-white">Publikasi</a></li>
+                        <li><a href="#/research" class="text-gray-300 hover:text-white">Riset & Inovasi</a></li>
+                        <li><a href="#/events" class="text-gray-300 hover:text-white">Agenda</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Resources -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6">Sumber Daya</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#/publications?type=policy_brief" class="text-gray-300 hover:text-white">Policy Brief</a></li>
+                        <li><a href="#/publications?type=research_report" class="text-gray-300 hover:text-white">Laporan Riset</a></li>
+                        <li><a href="#/publications?type=working_paper" class="text-gray-300 hover:text-white">Working Paper</a></li>
+                        <li><a href="#/publications?type=buku_saku" class="text-gray-300 hover:text-white">Buku Saku UMKM</a></li>
+                        <li><a href="#/search" class="text-gray-300 hover:text-white">Pencarian</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Contact Info -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6">Kontak</h4>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <i class="fas fa-map-marker-alt mt-1 mr-3 text-yellow-400"></i>
+                            <span class="text-gray-300" id="footer-address">Gedung XYZ, Jl. Contoh No. 123, Jakarta</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-phone mr-3 text-yellow-400"></i>
+                            <a href="tel:+622112345678" class="text-gray-300 hover:text-white" id="footer-phone">+62 21 1234 5678</a>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-envelope mr-3 text-yellow-400"></i>
+                            <a href="mailto:info@centerforsme.org" class="text-gray-300 hover:text-white" id="footer-email">info@centerforsme.org</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-400">
+                <p>&copy; <span id="current-year"></span> Center for SME. All rights reserved.</p>
+                <p class="text-sm mt-2">Situs ini dikembangkan untuk mendukung pengembangan UMKM Indonesia</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Loading Overlay -->
+    <div id="loading" class="fixed inset-0 bg-white bg-opacity-90 flex items-center justify-center z-50 hidden">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full loading-spinner mb-4"></div>
+            <p class="text-gray-700 font-medium">Memuat...</p>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="fixed top-4 right-4 z-50 space-y-4" id="toast-container"></div>
+
+    <script>
+        // Configuration
+        const API_BASE_URL = 'https://be.pixelpi.my.id/cfsme';
+        
+        // State Management
+        const state = {
+            currentPage: 'home',
+            siteSettings: null,
+            pages: [],
+            categories: [],
+            loading: false
+        };
+        
+        // DOM Elements
+        const elements = {
+            app: document.getElementById('app'),
+            loading: document.getElementById('loading'),
+            mobileMenu: document.querySelector('.mobile-menu'),
+            mobileOverlay: document.getElementById('mobileOverlay'),
+            mobileMenuButton: document.getElementById('mobileMenuButton'),
+            closeMobileMenu: document.getElementById('closeMobileMenu'),
+            navLinks: document.querySelectorAll('.nav-link'),
+            toastContainer: document.getElementById('toast-container'),
+            footerAddress: document.getElementById('footer-address'),
+            footerPhone: document.getElementById('footer-phone'),
+            footerEmail: document.getElementById('footer-email')
+        };
+        
+        // Router
+        class Router {
+            constructor() {
+                this.routes = {
+                    '/': 'home',
+                    '/about': 'about',
+                    '/publications': 'publications',
+                    '/publication/:slug': 'publicationDetail',
+                    '/research': 'research',
+                    '/research/:slug': 'researchDetail',
+                    '/events': 'events',
+                    '/event/:slug': 'eventDetail',
+                    '/contact': 'contact',
+                    '/search': 'search',
+                    '/categories': 'categories',
+                    '/category/:slug': 'category'
+                };
+                
+                this.init();
+            }
+            
+            init() {
+                // Handle initial route
+                this.handleRoute();
+                
+                // Handle hash changes
+                window.addEventListener('hashchange', () => this.handleRoute());
+                
+                // Handle popstate (browser back/forward)
+                window.addEventListener('popstate', () => this.handleRoute());
+            }
+            
+            getCurrentHash() {
+                return window.location.hash.substring(1) || '/';
+            }
+            
+            parseParams(route, hash) {
+                const routeParts = route.split('/');
+                const hashParts = hash.split('/');
+                const params = {};
+                
+                routeParts.forEach((part, index) => {
+                    if (part.startsWith(':')) {
+                        const paramName = part.substring(1);
+                        params[paramName] = hashParts[index];
+                    }
+                });
+                
+                // Parse query parameters
+                const queryString = hashParts[hashParts.length - 1].split('?')[1];
+                if (queryString) {
+                    const searchParams = new URLSearchParams('?' + queryString);
+                    searchParams.forEach((value, key) => {
+                        params[key] = value;
+                    });
+                }
+                
+                return params;
+            }
+            
+            async handleRoute() {
+                const hash = this.getCurrentHash();
+                const [path, queryString] = hash.split('?');
+                
+                let matchedRoute = null;
+                let params = {};
+                
+                // Find matching route
+                for (const [route, pageName] of Object.entries(this.routes)) {
+                    const routeRegex = new RegExp('^' + route.replace(/:\w+/g, '([^/]+)') + '$');
+                    if (routeRegex.test(path)) {
+                        matchedRoute = route;
+                        params = this.parseParams(route, path);
+                        
+                        // Add query parameters
+                        if (queryString) {
+                            const searchParams = new URLSearchParams('?' + queryString);
+                            searchParams.forEach((value, key) => {
+                                params[key] = value;
+                            });
+                        }
+                        
+                        await this.navigateTo(pageName, params);
+                        break;
+                    }
+                }
+                
+                // Default to home if no match
+                if (!matchedRoute) {
+                    await this.navigateTo('home', {});
+                }
+                
+                // Update active nav link
+                this.updateActiveNav(path);
+                
+                // Close mobile menu
+                this.closeMobileMenu();
+            }
+            
+            async navigateTo(page, params) {
+                state.currentPage = page;
+                await loadPage(page, params);
+            }
+            
+            updateActiveNav(path) {
+                elements.navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    const linkPath = link.getAttribute('href').substring(1);
+                    if (linkPath === path || (path === '/' && linkPath === '')) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+            
+            closeMobileMenu() {
+                elements.mobileMenu.classList.remove('open');
+                elements.mobileOverlay.classList.remove('open');
+            }
+        }
+        
+        // Initialize Router
+        const router = new Router();
+        
+        // Event Listeners
+        function setupEventListeners() {
+            // Mobile menu toggle
+            elements.mobileMenuButton.addEventListener('click', () => {
+                elements.mobileMenu.classList.add('open');
+                elements.mobileOverlay.classList.add('open');
+            });
+            
+            elements.closeMobileMenu.addEventListener('click', () => {
+                elements.mobileMenu.classList.remove('open');
+                elements.mobileOverlay.classList.remove('open');
+            });
+            
+            elements.mobileOverlay.addEventListener('click', () => {
+                elements.mobileMenu.classList.remove('open');
+                elements.mobileOverlay.classList.remove('open');
+            });
+            
+            // Close mobile menu when clicking links
+            document.querySelectorAll('.mobile-menu a').forEach(link => {
+                link.addEventListener('click', () => {
+                    elements.mobileMenu.classList.remove('open');
+                    elements.mobileOverlay.classList.remove('open');
+                });
+            });
+            
+            // Set current year in footer
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+        }
+        
+        // API Functions
+        async function fetchData(endpoint, params = {}) {
+            showLoading();
+            
+            try {
+                const url = new URL(`${API_BASE_URL}${endpoint}`);
+                Object.entries(params).forEach(([key, value]) => {
+                    if (value) url.searchParams.append(key, value);
+                });
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error('Fetch error:', error);
+                showToast('Gagal memuat data', 'error');
+                throw error;
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        async function fetchSiteSettings() {
+            if (state.siteSettings) return state.siteSettings;
+            
+            try {
+                const settings = await fetchData('/settings/');
+                state.siteSettings = settings;
+                
+                // Update footer with settings
+                if (settings.contact_address_id) {
+                    elements.footerAddress.textContent = settings.contact_address_id;
+                }
+                if (settings.contact_phone) {
+                    elements.footerPhone.textContent = settings.contact_phone;
+                    elements.footerPhone.href = `tel:${settings.contact_phone}`;
+                }
+                if (settings.contact_email) {
+                    elements.footerEmail.textContent = settings.contact_email;
+                    elements.footerEmail.href = `mailto:${settings.contact_email}`;
+                }
+                
+                return settings;
+            } catch (error) {
+                return null;
+            }
+        }
+        
+        async function fetchStaticPages(params = {}) {
+            try {
+                return await fetchData('/static-pages/', {
+                    ...params,
+                    status: 'published'
+                });
+            } catch (error) {
+                return [];
+            }
+        }
+        
+        async function fetchDynamicPages(params = {}) {
+            try {
+                return await fetchData('/dynamic-pages/', {
+                    ...params,
+                    status: 'published'
+                });
+            } catch (error) {
+                return [];
+            }
+        }
+        
+        async function fetchCategories() {
+            if (state.categories.length > 0) return state.categories;
+            
+            try {
+                const categories = await fetchData('/categories/', {
+                    is_active: 'true'
+                });
+                state.categories = categories;
+                return categories;
+            } catch (error) {
+                return [];
+            }
+        }
+        
+        async function fetchContentBySlug(type, slug) {
+            try {
+                const response = await fetchData(`/${type}-pages/by-slug/?slug=${slug}`);
+                return response;
+            } catch (error) {
+                return null;
+            }
+        }
+        
+        // Page Loader
+        async function loadPage(page, params = {}) {
+            let html = '';
+            
+            switch(page) {
+                case 'home':
+                    html = await loadHomePage();
+                    break;
+                case 'about':
+                    html = await loadAboutPage();
+                    break;
+                case 'publications':
+                    html = await loadPublicationsPage(params);
+                    break;
+                case 'publicationDetail':
+                    html = await loadPublicationDetailPage(params);
+                    break;
+                case 'research':
+                    html = await loadResearchPage(params);
+                    break;
+                case 'researchDetail':
+                    html = await loadResearchDetailPage(params);
+                    break;
+                case 'events':
+                    html = await loadEventsPage(params);
+                    break;
+                case 'eventDetail':
+                    html = await loadEventDetailPage(params);
+                    break;
+                case 'contact':
+                    html = await loadContactPage();
+                    break;
+                case 'search':
+                    html = await loadSearchPage(params);
+                    break;
+                case 'categories':
+                    html = await loadCategoriesPage();
+                    break;
+                case 'category':
+                    html = await loadCategoryPage(params);
+                    break;
+                default:
+                    html = await loadHomePage();
+            }
+            
+            // Add page transition
+            elements.app.classList.add('page-enter');
+            elements.app.innerHTML = html;
+            
+            setTimeout(() => {
+                elements.app.classList.add('page-enter-active');
+            }, 10);
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Page Templates
+        async function loadHomePage() {
+            const [featuredPublications, recentPublications, events, settings] = await Promise.all([
+                fetchDynamicPages({ featured: 'true', limit: 3 }),
+                fetchDynamicPages({ limit: 6 }),
+                fetchStaticPages({ type: 'agenda', limit: 3 }),
+                fetchSiteSettings()
+            ]);
+            
+            return `
+                <!-- Hero Section -->
+                <section class="hero-gradient text-white py-20">
+                    <div class="content-container px-6">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                            <div>
+                                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight hero-text mb-6">
+                                    Mengembangkan <span class="text-yellow-300">UMKM</span><br>Indonesia Menuju Global
+                                </h1>
+                                <p class="text-xl text-blue-100 mb-8">
+                                    Pusat penelitian, inovasi, dan pengembangan untuk usaha mikro, kecil, dan menengah di Indonesia.
+                                </p>
+                                <div class="flex flex-wrap gap-4">
+                                    <a href="#/publications" class="bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-3 px-8 rounded-lg transition-colors">
+                                        Lihat Publikasi <i class="fas fa-arrow-right ml-2"></i>
+                                    </a>
+                                    <a href="#/about" class="bg-white/20 hover:bg-white/30 text-white font-bold py-3 px-8 rounded-lg border border-white/30 transition-colors">
+                                        Tentang Kami
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80" 
+                                     alt="SME Development" 
+                                     class="rounded-2xl shadow-2xl w-full">
+                                <div class="absolute -bottom-6 -right-6 bg-yellow-500 text-gray-900 p-6 rounded-2xl shadow-xl">
+                                    <div class="text-4xl font-bold">${recentPublications.length}+</div>
+                                    <div class="text-lg">Publikasi Terbaru</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Stats Section -->
+                <section class="py-16 bg-gray-50">
+                    <div class="content-container px-6">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-blue-600">1,250+</div>
+                                <div class="text-gray-600 mt-2">UMKM Terdampak</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-blue-600">85</div>
+                                <div class="text-gray-600 mt-2">Policy Brief</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-blue-600">24</div>
+                                <div class="text-gray-600 mt-2">Provinsi</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-blue-600">50+</div>
+                                <div class="text-gray-600 mt-2">Mitra Strategis</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Featured Publications -->
+                <section class="py-20">
+                    <div class="content-container px-6">
+                        <div class="text-center mb-16">
+                            <h2 class="text-4xl font-bold text-gray-900 mb-4">Publikasi Unggulan</h2>
+                            <p class="text-gray-600 text-lg max-w-3xl mx-auto">
+                                Riset dan analisis terkini untuk mendukung pengambilan keputusan di sektor UMKM
+                            </p>
+                        </div>
+                        
+                        <div class="article-grid">
+                            ${featuredPublications.map(publication => `
+                                <div class="content-card overflow-hidden card-hover">
+                                    <div class="p-6">
+                                        <div class="flex items-center mb-4">
+                                            <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                                                <i class="fas fa-file-alt text-blue-600"></i>
+                                            </div>
+                                            <span class="ml-3 text-sm font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                                                ${publication.content_type || 'Publikasi'}
+                                            </span>
+                                        </div>
+                                        <h3 class="text-xl font-bold text-gray-900 mb-3">${publication.title_id || publication.title}</h3>
+                                        <p class="text-gray-600 mb-4">${(publication.excerpt_id || publication.excerpt || '').substring(0, 150)}...</p>
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-sm text-gray-500">
+                                                <i class="far fa-calendar mr-1"></i>
+                                                ${new Date(publication.created_at).toLocaleDateString('id-ID')}
+                                            </span>
+                                            <a href="#/publication/${publication.slug}" class="text-blue-600 hover:text-blue-800 font-medium">
+                                                Baca <i class="fas fa-arrow-right ml-1"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="text-center mt-12">
+                            <a href="#/publications" class="btn-primary text-white px-8 py-3 rounded-lg font-medium inline-flex items-center">
+                                Lihat Semua Publikasi <i class="fas fa-arrow-right ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Events Section -->
+                ${events.length > 0 ? `
+                    <section class="py-20 bg-gray-50">
+                        <div class="content-container px-6">
+                            <div class="text-center mb-16">
+                                <h2 class="text-4xl font-bold text-gray-900 mb-4">Agenda Terkini</h2>
+                                <p class="text-gray-600 text-lg max-w-3xl mx-auto">
+                                    Workshop, seminar, dan pelatihan untuk pengembangan kapasitas UMKM
+                                </p>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                ${events.map(event => `
+                                    <div class="content-card overflow-hidden card-hover">
+                                        <div class="p-6">
+                                            <div class="flex items-center justify-between mb-4">
+                                                <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-calendar-day text-white text-xl"></i>
+                                                </div>
+                                                <span class="badge badge-success">Agenda</span>
+                                            </div>
+                                            <h3 class="text-xl font-bold text-gray-900 mb-3">${event.title_id || event.title}</h3>
+                                            <p class="text-gray-600 mb-4">${(event.excerpt_id || event.excerpt || '').substring(0, 100)}...</p>
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-sm text-gray-500">
+                                                    <i class="fas fa-users mr-1"></i> Terbuka untuk Umum
+                                                </span>
+                                                <a href="#/event/${event.slug}" class="text-blue-600 hover:text-blue-800 font-medium">
+                                                    Detail <i class="fas fa-arrow-right ml-1"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </section>
+                ` : ''}
+                
+                <!-- About Section -->
+                <section class="py-20">
+                    <div class="content-container px-6">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                            <div>
+                                <h2 class="text-4xl font-bold text-gray-900 mb-6">Tentang Center for SME</h2>
+                                <p class="text-gray-600 mb-6">
+                                    Center for SME (Center for Small and Medium Enterprises) merupakan pusat penelitian dan pengembangan 
+                                    yang berfokus pada peningkatan kapasitas dan daya saing UMKM Indonesia.
+                                </p>
+                                <div class="space-y-4">
+                                    <div class="flex items-start">
+                                        <i class="fas fa-check-circle text-green-500 text-xl mt-1 mr-3"></i>
+                                        <span class="text-gray-700">Riset berbasis data dan analisis mendalam</span>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <i class="fas fa-check-circle text-green-500 text-xl mt-1 mr-3"></i>
+                                        <span class="text-gray-700">Kebijakan berbasis bukti untuk UMKM</span>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <i class="fas fa-check-circle text-green-500 text-xl mt-1 mr-3"></i>
+                                        <span class="text-gray-700">Kapasitas building dan pendampingan</span>
+                                    </div>
+                                </div>
+                                <div class="mt-8">
+                                    <a href="#/about" class="btn-primary text-white px-8 py-3 rounded-lg font-medium">
+                                        Selengkapnya Tentang Kami
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80" 
+                                     alt="Team Discussion" 
+                                     class="rounded-2xl shadow-xl w-full">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+        
+        async function loadAboutPage() {
+            const [aboutPages, teamMembers] = await Promise.all([
+                fetchStaticPages({ type: 'about' }),
+                fetchDynamicPages({ content_type: 'team' })
+            ]);
+            
+            const mainAbout = aboutPages[0] || {};
+            
+            return `
+                <section class="py-12">
+                    <div class="content-container px-6">
+                        <!-- Breadcrumb -->
+                        <nav class="mb-8">
+                            <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                                <li><a href="#/" class="hover:text-blue-600">Home</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li class="text-blue-600 font-medium">Tentang Kami</li>
+                            </ol>
+                        </nav>
+                        
+                        <!-- Page Header -->
+                        <div class="mb-12">
+                            <h1 class="text-4xl font-bold text-gray-900 mb-4">Tentang Kami</h1>
+                            <p class="text-gray-600 text-lg">Mengenal lebih dekat Center for SME dan visi misi kami</p>
+                        </div>
+                        
+                        <!-- Main Content -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            <div class="lg:col-span-2">
+                                <div class="prose max-w-none">
+                                    ${mainAbout.content_id || `
+                                        <h2>Visi</h2>
+                                        <p>Menjadi pusat penelitian dan pengembangan terdepan dalam mendukung pertumbuhan UMKM Indonesia yang berdaya saing global.</p>
+                                        
+                                        <h2>Misi</h2>
+                                        <ul>
+                                            <li>Melakukan penelitian berbasis data untuk memahami tantangan dan peluang UMKM</li>
+                                            <li>Mengembangkan inovasi dan solusi praktis untuk meningkatkan produktivitas UMKM</li>
+                                            <li>Menyediakan rekomendasi kebijakan berbasis bukti untuk pemerintah dan pemangku kepentingan</li>
+                                            <li>Membangun kapasitas pelaku UMKM melalui pelatihan dan pendampingan</li>
+                                            <li>Memperluas jejaring dan kolaborasi dengan berbagai pihak terkait</li>
+                                        </ul>
+                                        
+                                        <h2>Sejarah</h2>
+                                        <p>Center for SME didirikan pada tahun 2010 dengan tujuan untuk mendukung pengembangan usaha mikro, kecil, dan menengah di Indonesia. Selama lebih dari satu dekade, kami telah berkontribusi dalam berbagai penelitian dan program pengembangan kapasitas UMKM.</p>
+                                        
+                                        <h2>Fokus Area</h2>
+                                        <p>Kami berfokus pada empat area utama:</p>
+                                        <ol>
+                                            <li>Digitalisasi UMKM</li>
+                                            <li>Akses Pembiayaan</li>
+                                            <li>Pasar Ekspor</li>
+                                            <li>Kapasitas Manajemen</li>
+                                        </ol>
+                                    `}
+                                </div>
+                            </div>
+                            
+                            <!-- Sidebar -->
+                            <div>
+                                <div class="content-card p-6 mb-6">
+                                    <h3 class="text-xl font-bold text-gray-900 mb-4">Fakta & Angka</h3>
+                                    <div class="space-y-4">
+                                        <div class="flex items-center">
+                                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                                                <i class="fas fa-calendar-alt text-blue-600"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-2xl font-bold text-gray-900">10+ Tahun</p>
+                                                <p class="text-gray-600 text-sm">Pengalaman</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                                                <i class="fas fa-file-alt text-green-600"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-2xl font-bold text-gray-900">500+</p>
+                                                <p class="text-gray-600 text-sm">Publikasi</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                                                <i class="fas fa-users text-purple-600"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-2xl font-bold text-gray-900">50+</p>
+                                                <p class="text-gray-600 text-sm">Peneliti</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="content-card p-6">
+                                    <h3 class="text-xl font-bold text-gray-900 mb-4">Tautan Terkait</h3>
+                                    <ul class="space-y-3">
+                                        <li><a href="#/publications" class="text-blue-600 hover:text-blue-800">Publikasi Kami</a></li>
+                                        <li><a href="#/research" class="text-blue-600 hover:text-blue-800">Riset & Inovasi</a></li>
+                                        <li><a href="#/events" class="text-blue-600 hover:text-blue-800">Agenda & Kegiatan</a></li>
+                                        <li><a href="#/contact" class="text-blue-600 hover:text-blue-800">Hubungi Kami</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+        
+        async function loadPublicationsPage(params = {}) {
+            const [publications, categories] = await Promise.all([
+                fetchDynamicPages(params),
+                fetchCategories()
+            ]);
+            
+            const type = params.type || '';
+            const categorySlug = params.category || '';
+            
+            return `
+                <section class="py-12">
+                    <div class="content-container px-6">
+                        <!-- Breadcrumb -->
+                        <nav class="mb-8">
+                            <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                                <li><a href="#/" class="hover:text-blue-600">Home</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li class="text-blue-600 font-medium">Publikasi</li>
+                            </ol>
+                        </nav>
+                        
+                        <!-- Page Header -->
+                        <div class="mb-12">
+                            <h1 class="text-4xl font-bold text-gray-900 mb-4">Publikasi</h1>
+                            <p class="text-gray-600 text-lg">Kumpulan riset, analisis, dan publikasi terkini tentang UMKM Indonesia</p>
+                        </div>
+                        
+                        <!-- Filter -->
+                        <div class="content-card p-6 mb-8">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="flex flex-wrap gap-2">
+                                    <a href="#/publications" 
+                                       class="px-4 py-2 rounded-lg ${!type && !categorySlug ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">
+                                        Semua
+                                    </a>
+                                    <a href="#/publications?type=policy_brief" 
+                                       class="px-4 py-2 rounded-lg ${type === 'policy_brief' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">
+                                        Policy Brief
+                                    </a>
+                                    <a href="#/publications?type=research_report" 
+                                       class="px-4 py-2 rounded-lg ${type === 'research_report' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">
+                                        Laporan Riset
+                                    </a>
+                                    <a href="#/publications?type=working_paper" 
+                                       class="px-4 py-2 rounded-lg ${type === 'working_paper' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">
+                                        Working Paper
+                                    </a>
+                                </div>
+                                
+                                <div class="relative">
+                                    <input type="text" 
+                                           id="searchPublications" 
+                                           placeholder="Cari publikasi..."
+                                           class="w-full md:w-64 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Publications Grid -->
+                        ${publications.length > 0 ? `
+                            <div class="article-grid mb-12">
+                                ${publications.map(pub => `
+                                    <div class="content-card overflow-hidden card-hover">
+                                        <div class="p-6">
+                                            <div class="flex items-center mb-4">
+                                                <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                                                    <i class="fas fa-file-alt text-blue-600"></i>
+                                                </div>
+                                                <span class="ml-3 text-sm font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                                                    ${pub.content_type || 'Publikasi'}
+                                                </span>
+                                            </div>
+                                            <h3 class="text-xl font-bold text-gray-900 mb-3">${pub.title_id || pub.title}</h3>
+                                            <p class="text-gray-600 mb-4">${(pub.excerpt_id || pub.excerpt || '').substring(0, 120)}...</p>
+                                            <div class="flex flex-wrap gap-2 mb-4">
+                                                ${pub.tags && pub.tags.length > 0 ? pub.tags.slice(0, 3).map(tag => `
+                                                    <span class="badge badge-secondary">${tag.name_id || tag}</span>
+                                                `).join('') : ''}
+                                            </div>
+                                            <div class="flex justify-between items-center">
+                                                <div class="text-sm text-gray-500">
+                                                    <i class="far fa-calendar mr-1"></i>
+                                                    ${new Date(pub.created_at).toLocaleDateString('id-ID')}
+                                                </div>
+                                                <a href="#/publication/${pub.slug}" class="text-blue-600 hover:text-blue-800 font-medium">
+                                                    Baca <i class="fas fa-arrow-right ml-1"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : `
+                            <div class="text-center py-16">
+                                <i class="fas fa-inbox text-4xl text-gray-400 mb-4"></i>
+                                <h3 class="text-xl font-bold text-gray-900 mb-2">Tidak ada publikasi</h3>
+                                <p class="text-gray-600">Belum ada publikasi yang tersedia untuk filter ini.</p>
+                            </div>
+                        `}
+                        
+                        <!-- Pagination -->
+                        ${publications.length > 0 ? `
+                            <div class="flex justify-center">
+                                <nav class="flex items-center space-x-2">
+                                    <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-blue-600 text-white">1</button>
+                                    <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50">2</button>
+                                    <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50">3</button>
+                                    <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </nav>
+                            </div>
+                        ` : ''}
+                    </div>
+                </section>
+            `;
+        }
+        
+        async function loadPublicationDetailPage(params) {
+            const publication = await fetchContentBySlug('dynamic', params.slug);
+            
+            if (!publication) {
+                return `
+                    <section class="py-20">
+                        <div class="content-container px-6 text-center">
+                            <i class="fas fa-exclamation-circle text-4xl text-red-500 mb-4"></i>
+                            <h1 class="text-3xl font-bold text-gray-900 mb-4">Publikasi Tidak Ditemukan</h1>
+                            <p class="text-gray-600 mb-8">Publikasi yang Anda cari tidak tersedia atau telah dihapus.</p>
+                            <a href="#/publications" class="btn-primary text-white px-6 py-3 rounded-lg">
+                                Kembali ke Daftar Publikasi
+                            </a>
+                        </div>
+                    </section>
+                `;
+            }
+            
+            return `
+                <section class="py-12">
+                    <div class="content-container px-6">
+                        <!-- Breadcrumb -->
+                        <nav class="mb-8">
+                            <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                                <li><a href="#/" class="hover:text-blue-600">Home</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li><a href="#/publications" class="hover:text-blue-600">Publikasi</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li class="text-blue-600 font-medium">${publication.title_id || publication.title}</li>
+                            </ol>
+                        </nav>
+                        
+                        <!-- Publication Header -->
+                        <div class="mb-8">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="badge badge-primary">${publication.content_type || 'Publikasi'}</span>
+                                <span class="text-sm text-gray-500">
+                                    <i class="far fa-calendar mr-1"></i>
+                                    ${new Date(publication.created_at).toLocaleDateString('id-ID')}
+                                </span>
+                            </div>
+                            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-6">${publication.title_id || publication.title}</h1>
+                            
+                            ${publication.author_name ? `
+                                <div class="flex items-center mb-6">
+                                    <div class="w-12 h-12 bg-gray-200 rounded-full mr-4 flex items-center justify-center">
+                                        <i class="fas fa-user text-gray-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">${publication.author_name}</p>
+                                        ${publication.author_title ? `<p class="text-sm text-gray-600">${publication.author_title}</p>` : ''}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                        
+                        <!-- Featured Image -->
+                        ${publication.featured_image_url ? `
+                            <div class="mb-8">
+                                <img src="${publication.featured_image_url}" 
+                                     alt="${publication.title_id || publication.title}" 
+                                     class="w-full h-auto rounded-xl shadow-lg">
+                            </div>
+                        ` : ''}
+                        
+                        <!-- Content -->
+                        <div class="prose max-w-none mb-12">
+                            ${publication.content_id || publication.content || '<p>Konten tidak tersedia.</p>'}
+                        </div>
+                        
+                        <!-- Tags -->
+                        ${publication.tags && publication.tags.length > 0 ? `
+                            <div class="mb-12">
+                                <h3 class="text-lg font-bold text-gray-900 mb-4">Tags</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    ${publication.tags.map(tag => `
+                                        <a href="#/search?q=${tag.name_id || tag}" class="badge badge-secondary hover:bg-gray-200">
+                                            ${tag.name_id || tag}
+                                        </a>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                        
+                        <!-- Download & Share -->
+                        <div class="flex flex-col md:flex-row justify-between items-center gap-4 p-6 bg-gray-50 rounded-xl">
+                            <div>
+                                <p class="text-gray-700 font-medium">Bagikan publikasi ini:</p>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <button onclick="shareOnFacebook()" class="text-blue-600 hover:text-blue-800">
+                                    <i class="fab fa-facebook text-xl"></i>
+                                </button>
+                                <button onclick="shareOnTwitter()" class="text-blue-400 hover:text-blue-600">
+                                    <i class="fab fa-twitter text-xl"></i>
+                                </button>
+                                <button onclick="shareOnLinkedIn()" class="text-blue-700 hover:text-blue-900">
+                                    <i class="fab fa-linkedin text-xl"></i>
+                                </button>
+                                <button onclick="copyLink()" class="text-gray-600 hover:text-gray-800">
+                                    <i class="fas fa-link text-xl"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+        
+        async function loadResearchPage(params = {}) {
+            const [research, categories] = await Promise.all([
+                fetchDynamicPages({ content_type: 'riset_artikel', ...params }),
+                fetchCategories()
+            ]);
+            
+            return `
+                <section class="py-12">
+                    <div class="content-container px-6">
+                        <!-- Breadcrumb -->
+                        <nav class="mb-8">
+                            <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                                <li><a href="#/" class="hover:text-blue-600">Home</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li class="text-blue-600 font-medium">Riset & Inovasi</li>
+                            </ol>
+                        </nav>
+                        
+                        <!-- Page Header -->
+                        <div class="mb-12">
+                            <h1 class="text-4xl font-bold text-gray-900 mb-4">Riset & Inovasi</h1>
+                            <p class="text-gray-600 text-lg">Penelitian terbaru dan inovasi untuk pengembangan UMKM Indonesia</p>
+                        </div>
+                        
+                        <!-- Research Areas -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                            <div class="content-card p-6 text-center card-hover">
+                                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-laptop-code text-blue-600 text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-gray-900 mb-2">Digitalisasi UMKM</h3>
+                                <p class="text-gray-600 text-sm">Transformasi digital dan adopsi teknologi</p>
+                            </div>
+                            <div class="content-card p-6 text-center card-hover">
+                                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-hand-holding-usd text-green-600 text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-gray-900 mb-2">Akses Pembiayaan</h3>
+                                <p class="text-gray-600 text-sm">Sumber pembiayaan dan skema pendanaan</p>
+                            </div>
+                            <div class="content-card p-6 text-center card-hover">
+                                <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-globe-asia text-purple-600 text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-gray-900 mb-2">Pasar Ekspor</h3>
+                                <p class="text-gray-600 text-sm">Strategi ekspor dan rantai nilai global</p>
+                            </div>
+                            <div class="content-card p-6 text-center card-hover">
+                                <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-chart-line text-yellow-600 text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-gray-900 mb-2">Kapasitas Manajemen</h3>
+                                <p class="text-gray-600 text-sm">Penguatan kapasitas dan manajemen usaha</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Research List -->
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6">Riset Terbaru</h2>
+                        
+                        ${research.length > 0 ? `
+                            <div class="article-grid mb-12">
+                                ${research.map(item => `
+                                    <div class="content-card overflow-hidden card-hover">
+                                        <div class="p-6">
+                                            <div class="flex items-center mb-4">
+                                                <div class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
+                                                    <i class="fas fa-flask text-green-600"></i>
+                                                </div>
+                                                <span class="ml-3 text-sm font-medium text-green-600 bg-green-50 px-3 py-1 rounded-full">
+                                                    Riset
+                                                </span>
+                                            </div>
+                                            <h3 class="text-xl font-bold text-gray-900 mb-3">${item.title_id || item.title}</h3>
+                                            <p class="text-gray-600 mb-4">${(item.excerpt_id || item.excerpt || '').substring(0, 120)}...</p>
+                                            <div class="flex justify-between items-center">
+                                                <div class="text-sm text-gray-500">
+                                                    <i class="far fa-eye mr-1"></i> ${item.view_count || 0} views
+                                                </div>
+                                                <a href="#/research/${item.slug}" class="text-blue-600 hover:text-blue-800 font-medium">
+                                                    Detail <i class="fas fa-arrow-right ml-1"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : `
+                            <div class="text-center py-16">
+                                <i class="fas fa-flask text-4xl text-gray-400 mb-4"></i>
+                                <h3 class="text-xl font-bold text-gray-900 mb-2">Belum ada riset</h3>
+                                <p class="text-gray-600">Riset akan segera tersedia.</p>
+                            </div>
+                        `}
+                    </div>
+                </section>
+            `;
+        }
+        
+        async function loadResearchDetailPage(params) {
+            const research = await fetchContentBySlug('dynamic', params.slug);
+            
+            if (!research) {
+                return `
+                    <section class="py-20">
+                        <div class="content-container px-6 text-center">
+                            <i class="fas fa-exclamation-circle text-4xl text-red-500 mb-4"></i>
+                            <h1 class="text-3xl font-bold text-gray-900 mb-4">Riset Tidak Ditemukan</h1>
+                            <p class="text-gray-600 mb-8">Riset yang Anda cari tidak tersedia.</p>
+                            <a href="#/research" class="btn-primary text-white px-6 py-3 rounded-lg">
+                                Kembali ke Daftar Riset
+                            </a>
+                        </div>
+                    </section>
+                `;
+            }
+            
+            return `
+                <section class="py-12">
+                    <div class="content-container px-6">
+                        <!-- Breadcrumb -->
+                        <nav class="mb-8">
+                            <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                                <li><a href="#/" class="hover:text-blue-600">Home</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li><a href="#/research" class="hover:text-blue-600">Riset</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li class="text-blue-600 font-medium">${research.title_id || research.title}</li>
+                            </ol>
+                        </nav>
+                        
+                        <!-- Research Header -->
+                        <div class="mb-8">
+                            <span class="badge badge-success mb-4">Riset</span>
+                            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">${research.title_id || research.title}</h1>
+                            
+                            ${research.author_name ? `
+                                <div class="flex items-center mb-6">
+                                    <div class="w-12 h-12 bg-gray-200 rounded-full mr-4 flex items-center justify-center">
+                                        <i class="fas fa-user text-gray-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">${research.author_name}</p>
+                                        ${research.author_title ? `<p class="text-sm text-gray-600">${research.author_title}</p>` : ''}
+                                        <p class="text-sm text-gray-500">
+                                            <i class="far fa-calendar mr-1"></i>
+                                            ${new Date(research.created_at).toLocaleDateString('id-ID')}
+                                        </p>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                        
+                        <!-- Content -->
+                        <div class="prose max-w-none mb-12">
+                            ${research.content_id || research.content || '<p>Konten riset tidak tersedia.</p>'}
+                        </div>
+                        
+                        <!-- Stats -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+                            <div class="content-card p-6 text-center">
+                                <div class="text-3xl font-bold text-blue-600 mb-2">${research.view_count || 0}</div>
+                                <p class="text-gray-600">Views</p>
+                            </div>
+                            <div class="content-card p-6 text-center">
+                                <div class="text-3xl font-bold text-blue-600 mb-2">${research.read_time || 5}</div>
+                                <p class="text-gray-600">Menit Baca</p>
+                            </div>
+                            <div class="content-card p-6 text-center">
+                                <div class="text-3xl font-bold text-blue-600 mb-2">${research.download_count || 0}</div>
+                                <p class="text-gray-600">Downloads</p>
+                            </div>
+                            <div class="content-card p-6 text-center">
+                                <div class="text-3xl font-bold text-blue-600 mb-2">${research.tags ? research.tags.length : 0}</div>
+                                <p class="text-gray-600">Tags</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+        
+        async function loadEventsPage(params = {}) {
+            const events = await fetchStaticPages({ type: 'agenda', ...params });
+            
+            return `
+                <section class="py-12">
+                    <div class="content-container px-6">
+                        <!-- Breadcrumb -->
+                        <nav class="mb-8">
+                            <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                                <li><a href="#/" class="hover:text-blue-600">Home</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li class="text-blue-600 font-medium">Agenda</li>
+                            </ol>
+                        </nav>
+                        
+                        <!-- Page Header -->
+                        <div class="mb-12">
+                            <h1 class="text-4xl font-bold text-gray-900 mb-4">Agenda & Kegiatan</h1>
+                            <p class="text-gray-600 text-lg">Workshop, seminar, dan pelatihan untuk pengembangan UMKM</p>
+                        </div>
+                        
+                        <!-- Upcoming Events -->
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6">Kegiatan Mendatang</h2>
+                        
+                        ${events.length > 0 ? `
+                            <div class="space-y-6 mb-12">
+                                ${events.map(event => `
+                                    <div class="content-card overflow-hidden card-hover">
+                                        <div class="p-6">
+                                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                                <div class="flex-1">
+                                                    <div class="flex items-center mb-2">
+                                                        <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center mr-3">
+                                                            <i class="fas fa-calendar-alt text-yellow-600"></i>
+                                                        </div>
+                                                        <div>
+                                                            <h3 class="text-xl font-bold text-gray-900">${event.title_id || event.title}</h3>
+                                                            <p class="text-gray-600 text-sm">
+                                                                <i class="far fa-calendar mr-1"></i>
+                                                                ${new Date(event.created_at).toLocaleDateString('id-ID')}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <p class="text-gray-600 mb-4">${(event.excerpt_id || event.excerpt || '').substring(0, 200)}...</p>
+                                                </div>
+                                                <div class="md:text-right">
+                                                    <a href="#/event/${event.slug}" class="btn-primary text-white px-6 py-3 rounded-lg inline-block">
+                                                        Detail Kegiatan
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : `
+                            <div class="text-center py-16">
+                                <i class="fas fa-calendar-alt text-4xl text-gray-400 mb-4"></i>
+                                <h3 class="text-xl font-bold text-gray-900 mb-2">Tidak ada agenda</h3>
+                                <p class="text-gray-600">Belum ada agenda kegiatan yang tersedia.</p>
+                            </div>
+                        `}
+                        
+                        <!-- Past Events -->
+                        ${events.length > 0 ? `
+                            <div class="mt-12">
+                                <h2 class="text-2xl font-bold text-gray-900 mb-6">Kegiatan Terdahulu</h2>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    ${events.slice(0, 3).map(event => `
+                                        <div class="content-card p-6">
+                                            <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-4">
+                                                <i class="fas fa-history text-gray-600"></i>
+                                            </div>
+                                            <h3 class="text-lg font-bold text-gray-900 mb-2">${event.title_id || event.title}</h3>
+                                            <p class="text-gray-600 text-sm mb-4">${(event.excerpt_id || event.excerpt || '').substring(0, 80)}...</p>
+                                            <a href="#/event/${event.slug}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                                Lihat Detail
+                                            </a>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </section>
+            `;
+        }
+        
+        async function loadEventDetailPage(params) {
+            const event = await fetchContentBySlug('static', params.slug);
+            
+            if (!event || event.page_type !== 'agenda') {
+                return `
+                    <section class="py-20">
+                        <div class="content-container px-6 text-center">
+                            <i class="fas fa-exclamation-circle text-4xl text-red-500 mb-4"></i>
+                            <h1 class="text-3xl font-bold text-gray-900 mb-4">Agenda Tidak Ditemukan</h1>
+                            <p class="text-gray-600 mb-8">Agenda yang Anda cari tidak tersedia.</p>
+                            <a href="#/events" class="btn-primary text-white px-6 py-3 rounded-lg">
+                                Kembali ke Daftar Agenda
+                            </a>
+                        </div>
+                    </section>
+                `;
+            }
+            
+            return `
+                <section class="py-12">
+                    <div class="content-container px-6">
+                        <!-- Breadcrumb -->
+                        <nav class="mb-8">
+                            <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                                <li><a href="#/" class="hover:text-blue-600">Home</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li><a href="#/events" class="hover:text-blue-600">Agenda</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li class="text-blue-600 font-medium">${event.title_id || event.title}</li>
+                            </ol>
+                        </nav>
+                        
+                        <!-- Event Header -->
+                        <div class="mb-8">
+                            <span class="badge badge-success mb-4">Agenda</span>
+                            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">${event.title_id || event.title}</h1>
+                            <div class="flex items-center text-gray-600">
+                                <i class="far fa-calendar mr-2"></i>
+                                <span>${new Date(event.created_at).toLocaleDateString('id-ID')}</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Featured Image -->
+                        ${event.featured_image_url ? `
+                            <div class="mb-8">
+                                <img src="${event.featured_image_url}" 
+                                     alt="${event.title_id || event.title}" 
+                                     class="w-full h-auto rounded-xl shadow-lg">
+                            </div>
+                        ` : ''}
+                        
+                        <!-- Content -->
+                        <div class="prose max-w-none mb-12">
+                            ${event.content_id || event.content || '<p>Detail agenda tidak tersedia.</p>'}
+                        </div>
+                        
+                        <!-- Registration Form -->
+                        <div class="content-card p-8 mb-12">
+                            <h2 class="text-2xl font-bold text-gray-900 mb-6">Daftar Kegiatan</h2>
+                            <form id="registrationForm" class="space-y-6">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-gray-700 mb-2">Nama Lengkap *</label>
+                                        <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 mb-2">Email *</label>
+                                        <input type="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-gray-700 mb-2">Nomor Telepon *</label>
+                                        <input type="tel" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 mb-2">Institusi/Perusahaan</label>
+                                        <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 mb-2">Pertanyaan atau Pesan</label>
+                                    <textarea class="w-full px-4 py-2 border border-gray-300 rounded-lg" rows="4"></textarea>
+                                </div>
+                                <button type="submit" class="btn-primary text-white px-8 py-3 rounded-lg font-medium">
+                                    Daftar Sekarang
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+        
+        async function loadContactPage() {
+            const settings = await fetchSiteSettings();
+            
+            return `
+                <section class="py-12">
+                    <div class="content-container px-6">
+                        <!-- Breadcrumb -->
+                        <nav class="mb-8">
+                            <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                                <li><a href="#/" class="hover:text-blue-600">Home</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li class="text-blue-600 font-medium">Kontak</li>
+                            </ol>
+                        </nav>
+                        
+                        <!-- Page Header -->
+                        <div class="mb-12">
+                            <h1 class="text-4xl font-bold text-gray-900 mb-4">Hubungi Kami</h1>
+                            <p class="text-gray-600 text-lg">Silakan hubungi kami untuk informasi lebih lanjut</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                            <!-- Contact Information -->
+                            <div>
+                                <div class="content-card p-8 mb-8">
+                                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Informasi Kontak</h2>
+                                    
+                                    <div class="space-y-6">
+                                        <div class="flex items-start">
+                                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                                                <i class="fas fa-map-marker-alt text-blue-600"></i>
+                                            </div>
+                                            <div>
+                                                <h3 class="font-bold text-gray-900 mb-1">Alamat</h3>
+                                                <p class="text-gray-600">${settings?.contact_address_id || 'Gedung XYZ, Jl. Contoh No. 123, Jakarta'}</p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="flex items-center">
+                                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                                                <i class="fas fa-phone text-green-600"></i>
+                                            </div>
+                                            <div>
+                                                <h3 class="font-bold text-gray-900 mb-1">Telepon</h3>
+                                                <a href="tel:${settings?.contact_phone || '+622112345678'}" class="text-gray-600 hover:text-blue-600">
+                                                    ${settings?.contact_phone || '+62 21 1234 5678'}
+                                                </a>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="flex items-center">
+                                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                                                <i class="fas fa-envelope text-purple-600"></i>
+                                            </div>
+                                            <div>
+                                                <h3 class="font-bold text-gray-900 mb-1">Email</h3>
+                                                <a href="mailto:${settings?.contact_email || 'info@centerforsme.org'}" class="text-gray-600 hover:text-blue-600">
+                                                    ${settings?.contact_email || 'info@centerforsme.org'}
+                                                </a>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="flex items-center">
+                                            <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mr-4">
+                                                <i class="fas fa-clock text-yellow-600"></i>
+                                            </div>
+                                            <div>
+                                                <h3 class="font-bold text-gray-900 mb-1">Jam Operasional</h3>
+                                                <p class="text-gray-600">Senin - Jumat: 08:00 - 17:00 WIB</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Social Media -->
+                                <div class="content-card p-8">
+                                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Ikuti Kami</h2>
+                                    <div class="flex space-x-4">
+                                        <a href="${settings?.facebook_url || '#'}" class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center text-white hover:bg-blue-700">
+                                            <i class="fab fa-facebook-f"></i>
+                                        </a>
+                                        <a href="${settings?.twitter_url || '#'}" class="w-12 h-12 bg-blue-400 rounded-lg flex items-center justify-center text-white hover:bg-blue-500">
+                                            <i class="fab fa-twitter"></i>
+                                        </a>
+                                        <a href="${settings?.linkedin_url || '#'}" class="w-12 h-12 bg-blue-700 rounded-lg flex items-center justify-center text-white hover:bg-blue-800">
+                                            <i class="fab fa-linkedin-in"></i>
+                                        </a>
+                                        <a href="${settings?.youtube_url || '#'}" class="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center text-white hover:bg-red-700">
+                                            <i class="fab fa-youtube"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Contact Form -->
+                            <div class="content-card p-8">
+                                <h2 class="text-2xl font-bold text-gray-900 mb-6">Kirim Pesan</h2>
+                                <form id="contactForm" class="space-y-6">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <label class="block text-gray-700 mb-2">Nama Lengkap *</label>
+                                            <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                        </div>
+                                        <div>
+                                            <label class="block text-gray-700 mb-2">Email *</label>
+                                            <input type="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 mb-2">Subjek *</label>
+                                        <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 mb-2">Pesan *</label>
+                                        <textarea class="w-full px-4 py-2 border border-gray-300 rounded-lg" rows="6" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn-primary text-white px-8 py-3 rounded-lg font-medium">
+                                        Kirim Pesan
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <!-- Map -->
+                        <div class="mt-12">
+                            <div class="content-card p-8">
+                                <h2 class="text-2xl font-bold text-gray-900 mb-6">Lokasi Kami</h2>
+                                <div class="bg-gray-200 h-64 rounded-lg flex items-center justify-center">
+                                    <div class="text-center">
+                                        <i class="fas fa-map-marked-alt text-4xl text-gray-400 mb-4"></i>
+                                        <p class="text-gray-600">Peta lokasi akan ditampilkan di sini</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+        
+        async function loadSearchPage(params) {
+            const query = params.q || '';
+            let results = [];
+            
+            if (query) {
+                try {
+                    const searchResults = await fetchData('/search/', { q: query });
+                    results = searchResults.results || [];
+                } catch (error) {
+                    results = [];
+                }
+            }
+            
+            return `
+                <section class="py-12">
+                    <div class="content-container px-6">
+                        <!-- Breadcrumb -->
+                        <nav class="mb-8">
+                            <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                                <li><a href="#/" class="hover:text-blue-600">Home</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li class="text-blue-600 font-medium">Pencarian</li>
+                            </ol>
+                        </nav>
+                        
+                        <!-- Page Header -->
+                        <div class="mb-12">
+                            <h1 class="text-4xl font-bold text-gray-900 mb-4">Pencarian</h1>
+                            <p class="text-gray-600 text-lg">Temukan konten yang Anda butuhkan</p>
+                        </div>
+                        
+                        <!-- Search Form -->
+                        <div class="content-card p-8 mb-8">
+                            <form id="searchForm" class="relative">
+                                <input type="text" 
+                                       id="searchInput" 
+                                       value="${query}"
+                                       placeholder="Ketik kata kunci pencarian..."
+                                       class="w-full px-6 py-4 border border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <button type="submit" class="absolute right-3 top-3 btn-primary text-white px-6 py-2 rounded-lg">
+                                    <i class="fas fa-search mr-2"></i> Cari
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <!-- Search Results -->
+                        <div>
+                            ${query ? `
+                                <div class="mb-6">
+                                    <p class="text-gray-600">Menampilkan hasil pencarian untuk: <strong>"${query}"</strong></p>
+                                    <p class="text-gray-600">Ditemukan ${results.length} hasil</p>
+                                </div>
+                            ` : `
+                                <div class="text-center py-12">
+                                    <i class="fas fa-search text-4xl text-gray-400 mb-4"></i>
+                                    <h3 class="text-xl font-bold text-gray-900 mb-2">Mulai Pencarian</h3>
+                                    <p class="text-gray-600">Ketik kata kunci di atas untuk mulai mencari</p>
+                                </div>
+                            `}
+                            
+                            ${results.length > 0 ? `
+                                <div class="space-y-6">
+                                    ${results.map(result => `
+                                        <div class="content-card p-6 card-hover">
+                                            <div class="flex items-start">
+                                                <div class="w-12 h-12 ${result.type === 'static' ? 'bg-blue-100' : 'bg-green-100'} rounded-lg flex items-center justify-center mr-4">
+                                                    <i class="fas ${result.type === 'static' ? 'fa-file-alt' : 'fa-newspaper'} ${result.type === 'static' ? 'text-blue-600' : 'text-green-600'}"></i>
+                                                </div>
+                                                <div class="flex-1">
+                                                    <div class="flex items-center mb-2">
+                                                        <span class="badge ${result.type === 'static' ? 'badge-primary' : 'badge-success'}">
+                                                            ${result.type === 'static' ? 'Halaman Statis' : 'Halaman Dinamis'}
+                                                        </span>
+                                                        <span class="text-sm text-gray-500 ml-3">
+                                                            <i class="far fa-calendar mr-1"></i>
+                                                            ${new Date(result.created_at).toLocaleDateString('id-ID')}
+                                                        </span>
+                                                    </div>
+                                                    <h3 class="text-xl font-bold text-gray-900 mb-2">
+                                                        <a href="${result.type === 'static' ? '#/event' : '#/publication'}/${result.slug}" class="hover:text-blue-600">
+                                                            ${result.title}
+                                                        </a>
+                                                    </h3>
+                                                    <p class="text-gray-600 mb-2">${result.excerpt}</p>
+                                                    ${result.author ? `<p class="text-sm text-gray-500">Penulis: ${result.author}</p>` : ''}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : query ? `
+                                <div class="text-center py-16">
+                                    <i class="fas fa-search-minus text-4xl text-gray-400 mb-4"></i>
+                                    <h3 class="text-xl font-bold text-gray-900 mb-2">Tidak ada hasil ditemukan</h3>
+                                    <p class="text-gray-600">Coba dengan kata kunci yang berbeda</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+        
+        async function loadCategoriesPage() {
+            const categories = await fetchCategories();
+            
+            return `
+                <section class="py-12">
+                    <div class="content-container px-6">
+                        <!-- Breadcrumb -->
+                        <nav class="mb-8">
+                            <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                                <li><a href="#/" class="hover:text-blue-600">Home</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li class="text-blue-600 font-medium">Kategori</li>
+                            </ol>
+                        </nav>
+                        
+                        <!-- Page Header -->
+                        <div class="mb-12">
+                            <h1 class="text-4xl font-bold text-gray-900 mb-4">Kategori</h1>
+                            <p class="text-gray-600 text-lg">Telusuri konten berdasarkan kategori</p>
+                        </div>
+                        
+                        <!-- Categories Grid -->
+                        ${categories.length > 0 ? `
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                ${categories.map(category => `
+                                    <a href="#/category/${category.slug}" class="content-card p-8 text-center card-hover block">
+                                        <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                                            <i class="fas fa-tag text-white text-xl"></i>
+                                        </div>
+                                        <h3 class="text-xl font-bold text-gray-900 mb-2">${category.name_id}</h3>
+                                        <p class="text-gray-600 mb-4">${category.description_id || ''}</p>
+                                        <span class="text-sm text-blue-600 font-medium">
+                                            Lihat Konten <i class="fas fa-arrow-right ml-1"></i>
+                                        </span>
+                                    </a>
+                                `).join('')}
+                            </div>
+                        ` : `
+                            <div class="text-center py-16">
+                                <i class="fas fa-tags text-4xl text-gray-400 mb-4"></i>
+                                <h3 class="text-xl font-bold text-gray-900 mb-2">Belum ada kategori</h3>
+                                <p class="text-gray-600">Kategori akan segera tersedia</p>
+                            </div>
+                        `}
+                    </div>
+                </section>
+            `;
+        }
+        
+        async function loadCategoryPage(params) {
+            const [category, publications] = await Promise.all([
+                fetchData(`/categories/${params.slug}/`),
+                fetchDynamicPages({ category: params.slug })
+            ]);
+            
+            if (!category) {
+                return `
+                    <section class="py-20">
+                        <div class="content-container px-6 text-center">
+                            <i class="fas fa-exclamation-circle text-4xl text-red-500 mb-4"></i>
+                            <h1 class="text-3xl font-bold text-gray-900 mb-4">Kategori Tidak Ditemukan</h1>
+                            <p class="text-gray-600 mb-8">Kategori yang Anda cari tidak tersedia.</p>
+                            <a href="#/categories" class="btn-primary text-white px-6 py-3 rounded-lg">
+                                Kembali ke Daftar Kategori
+                            </a>
+                        </div>
+                    </section>
+                `;
+            }
+            
+            return `
+                <section class="py-12">
+                    <div class="content-container px-6">
+                        <!-- Breadcrumb -->
+                        <nav class="mb-8">
+                            <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                                <li><a href="#/" class="hover:text-blue-600">Home</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li><a href="#/categories" class="hover:text-blue-600">Kategori</a></li>
+                                <li><i class="fas fa-chevron-right text-xs"></i></li>
+                                <li class="text-blue-600 font-medium">${category.name_id}</li>
+                            </ol>
+                        </nav>
+                        
+                        <!-- Category Header -->
+                        <div class="mb-12">
+                            <h1 class="text-4xl font-bold text-gray-900 mb-4">${category.name_id}</h1>
+                            ${category.description_id ? `
+                                <p class="text-gray-600 text-lg">${category.description_id}</p>
+                            ` : ''}
+                        </div>
+                        
+                        <!-- Publications in this category -->
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6">Publikasi dalam kategori ini</h2>
+                        
+                        ${publications.length > 0 ? `
+                            <div class="article-grid mb-12">
+                                ${publications.map(pub => `
+                                    <div class="content-card overflow-hidden card-hover">
+                                        <div class="p-6">
+                                            <div class="flex items-center mb-4">
+                                                <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                                                    <i class="fas fa-file-alt text-blue-600"></i>
+                                                </div>
+                                                <span class="ml-3 text-sm font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                                                    ${pub.content_type || 'Publikasi'}
+                                                </span>
+                                            </div>
+                                            <h3 class="text-xl font-bold text-gray-900 mb-3">${pub.title_id || pub.title}</h3>
+                                            <p class="text-gray-600 mb-4">${(pub.excerpt_id || pub.excerpt || '').substring(0, 120)}...</p>
+                                            <div class="flex justify-between items-center">
+                                                <div class="text-sm text-gray-500">
+                                                    <i class="far fa-calendar mr-1"></i>
+                                                    ${new Date(pub.created_at).toLocaleDateString('id-ID')}
+                                                </div>
+                                                <a href="#/publication/${pub.slug}" class="text-blue-600 hover:text-blue-800 font-medium">
+                                                    Baca <i class="fas fa-arrow-right ml-1"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : `
+                            <div class="text-center py-16">
+                                <i class="fas fa-inbox text-4xl text-gray-400 mb-4"></i>
+                                <h3 class="text-xl font-bold text-gray-900 mb-2">Belum ada publikasi</h3>
+                                <p class="text-gray-600">Belum ada publikasi dalam kategori ini.</p>
+                            </div>
+                        `}
+                    </div>
+                </section>
+            `;
+        }
+        
+        // Utility Functions
+        function showLoading() {
+            elements.loading.classList.remove('hidden');
+            state.loading = true;
+        }
+        
+        function hideLoading() {
+            elements.loading.classList.add('hidden');
+            state.loading = false;
+        }
+        
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `flex items-center p-4 rounded-lg shadow-lg bg-white border-l-4 ${
+                type === 'success' ? 'border-green-500' :
+                type === 'error' ? 'border-red-500' :
+                type === 'warning' ? 'border-yellow-500' : 'border-blue-500'
+            }`;
+            
+            const icon = type === 'success' ? 'fa-check-circle' :
+                        type === 'error' ? 'fa-exclamation-circle' :
+                        type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle';
+            
+            const iconColor = type === 'success' ? 'text-green-500' :
+                            type === 'error' ? 'text-red-500' :
+                            type === 'warning' ? 'text-yellow-500' : 'text-blue-500';
+            
+            toast.innerHTML = `
+                <i class="fas ${icon} ${iconColor} text-xl mr-3"></i>
+                <span class="flex-1 text-gray-800">${message}</span>
+                <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            elements.toastContainer.appendChild(toast);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+            
+            // Handle search form
+            document.addEventListener('submit', function(e) {
+                if (e.target.id === 'searchForm' || e.target.closest('#searchForm')) {
+                    e.preventDefault();
+                    const searchInput = document.getElementById('searchInput');
+                    const query = searchInput.value.trim();
+                    if (query) {
+                        window.location.hash = `/search?q=${encodeURIComponent(query)}`;
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

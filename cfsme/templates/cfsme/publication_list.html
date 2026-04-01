@@ -1,0 +1,82 @@
+{% extends "cfsme/base.html" %}
+
+{% block title %}Publikasi - Center for SME{% endblock %}
+
+{% block content %}
+<div class="bg-gray-100 py-16 border-b border-gray-200">
+    <div class="content-container px-6">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-4">Publikasi & Riset</h1>
+        <p class="text-xl text-gray-600 max-w-2xl leading-relaxed">
+            Dapatkan akses ke berbagai hasil riset terbaru, artikel kebijakan, dan berita seputar perkembangan UMKM di Indonesia.
+        </p>
+    </div>
+</div>
+
+<section class="py-16 bg-white">
+    <div class="content-container px-6">
+        <!-- Filter Bar (Optional) -->
+        <div class="flex flex-wrap gap-4 mb-12 overflow-x-auto pb-4">
+            <a href="/publications/" class="bg-blue-600 text-white px-6 py-2 rounded-full font-bold text-sm hover:bg-blue-700 transition-colors">Semua</a>
+            <a href="?category=buku_saku" class="bg-gray-100 text-gray-600 px-6 py-2 rounded-full font-bold text-sm hover:bg-gray-200 transition-colors">Buku Saku</a>
+            <a href="?category=riset_artikel" class="bg-gray-100 text-gray-600 px-6 py-2 rounded-full font-bold text-sm hover:bg-gray-200 transition-colors">Riset Artikel</a>
+            <a href="?category=policy_brief" class="bg-gray-100 text-gray-600 px-6 py-2 rounded-full font-bold text-sm hover:bg-gray-200 transition-colors">Policy Brief</a>
+            <a href="?category=berita" class="bg-gray-100 text-gray-600 px-6 py-2 rounded-full font-bold text-sm hover:bg-gray-200 transition-colors">Berita</a>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            {% for item in publications %}
+            <div class="flex flex-col h-full bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-xl transition-all group">
+                <div class="h-56 bg-gray-200 relative overflow-hidden">
+                    {% if item.featured_image %}
+                        <img src="{{ item.featured_image.file.url }}" alt="{{ item.title_id }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center bg-blue-50 text-blue-200">
+                            <i class="fas fa-file-alt text-6xl"></i>
+                        </div>
+                    {% endif %}
+                    <div class="absolute top-4 left-4">
+                        <span class="bg-blue-600/90 backdrop-blur-md text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                            {{ item.get_content_type_display }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="p-8 flex flex-col flex-grow">
+                    <div class="flex items-center text-xs text-gray-400 mb-4 space-x-4">
+                        <span class="flex items-center"><i class="far fa-calendar-alt mr-2"></i> {{ item.created_at|date:"d M Y" }}</span>
+                        <span class="flex items-center"><i class="far fa-clock mr-2"></i> {{ item.read_time }} menit baca</span>
+                    </div>
+                    
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 group-hover:text-blue-600 transition-colors">
+                        <a href="/publication/{{ item.slug }}/">{{ item.title_id }}</a>
+                    </h3>
+                    
+                    <p class="text-gray-600 text-sm mb-6 line-clamp-3 leading-relaxed">
+                        {{ item.excerpt_id|default:item.content_id|striptags|truncatewords:25 }}
+                    </p>
+                    
+                    <div class="mt-auto pt-6 border-t border-gray-50 flex items-center justify-between">
+                        <a href="/publication/{{ item.slug }}/" class="text-blue-600 font-bold text-sm flex items-center group-hover:translate-x-1 transition-transform">
+                            Baca Selengkapnya <i class="fas fa-arrow-right ml-2 text-xs"></i>
+                        </a>
+                        <span class="text-gray-300 text-xs"><i class="fas fa-eye mr-1"></i> {{ item.view_count }}</span>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-3 text-center py-20 text-gray-400">
+                <i class="fas fa-box-open text-6xl mb-4 opacity-10"></i>
+                <p>Belum ada konten publikasi yang tersedia.</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination (Static for now) -->
+        <div class="mt-20 flex justify-center space-x-2">
+            <span class="w-10 h-10 bg-blue-600 text-white rounded-lg flex items-center justify-center font-bold">1</span>
+            <a href="#" class="w-10 h-10 bg-gray-50 text-gray-600 rounded-lg flex items-center justify-center font-bold hover:bg-gray-100 transition-colors">2</a>
+            <a href="#" class="w-10 h-10 bg-gray-50 text-gray-600 rounded-lg flex items-center justify-center font-bold hover:bg-gray-100 transition-colors"><i class="fas fa-chevron-right"></i></a>
+        </div>
+    </div>
+</section>
+{% endblock %}

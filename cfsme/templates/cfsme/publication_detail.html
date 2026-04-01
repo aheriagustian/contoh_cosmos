@@ -1,0 +1,101 @@
+{% extends "cfsme/base.html" %}
+
+{% block title %}{{ publication.title_id }} - Center for SME{% endblock %}
+{% block meta_description %}{{ publication.excerpt_id|default:publication.content_id|striptags|truncatewords:20 }}{% endblock %}
+
+{% block content %}
+<article class="py-12 md:py-20 bg-white">
+    <div class="content-container px-6">
+        <!-- Breadcrumb -->
+        <nav class="flex text-sm text-gray-500 mb-8 space-x-2">
+            <a href="/" class="hover:text-blue-600">Beranda</a>
+            <span>/</span>
+            <a href="/publications/" class="hover:text-blue-600">Publikasi</a>
+            <span>/</span>
+            <span class="text-gray-900 font-medium line-clamp-1">{{ publication.title_id }}</span>
+        </nav>
+        
+        <header class="max-w-4xl mb-12">
+            <div class="flex items-center space-x-3 mb-6">
+                <span class="bg-blue-100 text-blue-600 text-xs font-bold px-3 py-1 rounded-full uppercase">{{ publication.get_content_type_display }}</span>
+                <span class="text-gray-400 text-sm">|</span>
+                <span class="text-gray-500 text-sm">{{ publication.created_at|date:"d F Y" }}</span>
+            </div>
+            
+            <h1 class="text-3xl md:text-5xl font-extrabold text-gray-900 leading-tight mb-8">
+                {{ publication.title_id }}
+            </h1>
+            
+            <div class="flex items-center p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold mr-4">
+                    {{ publication.author_name|default:"A"|slice:":1" }}
+                </div>
+                <div>
+                    <p class="font-bold text-gray-800">{{ publication.author_name|default:"Administrator" }}</p>
+                    <p class="text-xs text-gray-500">{{ publication.author_title|default:"Research Fellow at Center for SME" }}</p>
+                </div>
+            </div>
+        </header>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16">
+            <!-- Main Content -->
+            <div class="lg:col-span-8">
+                {% if publication.featured_image %}
+                <div class="mb-12 rounded-3xl overflow-hidden shadow-2xl">
+                    <img src="{{ publication.featured_image.file.url }}" alt="{{ publication.title_id }}" class="w-full h-auto">
+                </div>
+                {% endif %}
+                
+                <div class="prose prose-lg max-w-none text-gray-700 leading-relaxed mb-16">
+                    {{ publication.content_id|safe }}
+                </div>
+                
+                <!-- Tags -->
+                {% if publication.tags.all %}
+                <div class="pt-8 border-t border-gray-100 mb-12">
+                    <h4 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Tags</h4>
+                    <div class="flex flex-wrap gap-2">
+                        {% for tag in publication.tags.all %}
+                        <a href="?tag={{ tag.slug }}" class="bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-lg text-sm transition-colors">#{{ tag.name_id }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="lg:col-span-4 space-y-12">
+                <!-- Related Content -->
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 pb-2 border-b-2 border-blue-600 inline-block">Publikasi Terkait</h3>
+                    <div class="space-y-6">
+                        {% for rel in related %}
+                        <div class="group">
+                            <p class="text-[10px] font-bold text-blue-600 uppercase mb-1">{{ rel.get_content_type_display }}</p>
+                            <h4 class="font-bold text-gray-800 group-hover:text-blue-600 transition-colors leading-snug">
+                                <a href="/publication/{{ rel.slug }}/">{{ rel.title_id }}</a>
+                            </h4>
+                            <p class="text-xs text-gray-400 mt-2">{{ rel.created_at|date:"d M Y" }}</p>
+                        </div>
+                        {% empty %}
+                        <p class="text-gray-400 text-sm italic">Tidak ada publikasi terkait.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Newsletter/CTA -->
+                <div class="bg-blue-600 rounded-3xl p-8 text-white">
+                    <h3 class="text-xl font-bold mb-4">Tetap Terhubung</h3>
+                    <p class="text-blue-100 text-sm mb-6">
+                        Berlangganan buletin kami untuk mendapatkan info riset terbaru langsung di email Anda.
+                    </p>
+                    <div class="space-y-3">
+                        <input type="email" placeholder="Email Anda" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-blue-200 focus:outline-none focus:bg-white/20">
+                        <button class="w-full bg-white text-blue-600 py-3 rounded-xl font-bold hover:bg-gray-100 transition-colors">Langganan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</article>
+{% endblock %}

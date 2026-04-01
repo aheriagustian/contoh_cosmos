@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Center for SME{% endblock %}</title>
+    
+    <!-- Meta SEO -->
+    <meta name="description" content="{% block meta_description %}Pusat pengembangan dan penelitian untuk UMKM Indonesia{% endblock %}">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .nav-link { position: relative; }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #1e3a8a;
+            transition: width 0.3s;
+        }
+        .nav-link:hover::after { width: 100%; }
+        .content-container { max-width: 1200px; margin: 0 auto; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-50 flex flex-col min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="content-container px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-xl">C</span>
+                </div>
+                <div>
+                    <h1 class="font-bold text-xl text-gray-800 tracking-tight">Center for SME</h1>
+                    <p class="text-xs text-blue-600 font-medium uppercase tracking-widest">Research & Innovation</p>
+                </div>
+            </div>
+            
+            <nav class="hidden md:flex space-x-8">
+                <a href="/" class="nav-link text-gray-600 font-medium hover:text-blue-600">Beranda</a>
+                <a href="/about/" class="nav-link text-gray-600 font-medium hover:text-blue-600">Tentang</a>
+                <a href="/publications/" class="nav-link text-gray-600 font-medium hover:text-blue-600">Publikasi</a>
+                <a href="/research/" class="nav-link text-gray-600 font-medium hover:text-blue-600">Riset</a>
+                <a href="/contact/" class="nav-link text-gray-600 font-medium hover:text-blue-600">Kontak</a>
+            </nav>
+            
+            <button class="md:hidden text-gray-600"><i class="fas fa-bars text-xl"></i></button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="content-container px-6 grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div class="col-span-1 md:col-span-2">
+                <h3 class="text-xl font-bold mb-4">Center for SME</h3>
+                <p class="text-gray-400 max-w-sm mb-6">
+                    Berdedikasi untuk memperkuat ekosistem UMKM melalui riset mendalam dan inovasi digital yang berdampak nyata bagi pertumbuhan ekonomi nasional.
+                </p>
+                <div class="flex space-x-4">
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            
+            <div>
+                <h4 class="font-bold mb-4 uppercase text-sm tracking-wider">Navigasi</h4>
+                <ul class="space-y-2 text-gray-400">
+                    <li><a href="/" class="hover:text-white transition-colors">Beranda</a></li>
+                    <li><a href="/about/" class="hover:text-white transition-colors">Tentang Kami</a></li>
+                    <li><a href="/publications/" class="hover:text-white transition-colors">Publikasi</a></li>
+                    <li><a href="/research/" class="hover:text-white transition-colors">Riset Unggulan</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="font-bold mb-4 uppercase text-sm tracking-wider">Kontak</h4>
+                <ul class="space-y-2 text-gray-400">
+                    <li class="flex items-center space-x-3"><i class="fas fa-envelope text-blue-500"></i> <span>info@centerforsme.org</span></li>
+                    <li class="flex items-center space-x-3"><i class="fas fa-phone text-blue-500"></i> <span>+62 21 1234 5678</span></li>
+                    <li class="flex items-center space-x-3 text-sm"><i class="fas fa-map-marker-alt text-blue-500"></i> <span>Jakarta, Indonesia</span></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="content-container px-6 mt-12 pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+            <p>&copy; 2024 Center for SME. Dibuat dengan Django Native.</p>
+        </div>
+    </footer>
+</body>
+</html>

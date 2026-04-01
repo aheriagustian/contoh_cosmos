@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Center for SME</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-blue: #1e3a8a;
+            --secondary-blue: #3b82f6;
+            --accent-gold: #f59e0b;
+            --sidebar-width: 260px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-blue) 0%, #0f172a 100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+        
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+        
+        /* Navigation */
+        .nav-item {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item:hover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-gold);
+        }
+        
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-gold);
+        }
+        
+        /* Cards */
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--secondary-blue);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary-blue) 0%, var(--primary-blue) 100%);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .data-table thead th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid #e2e8f0;
+            padding: 1rem;
+        }
+        
+        .data-table tbody tr {
+            transition: all 0.2s ease;
+        }
+        
+        .data-table tbody tr:hover {
+            background: #f8fafc;
+        }
+        
+        .data-table tbody td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .badge-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--secondary-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+        
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-container {
+            background: white;
+            border-radius: 16px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow: hidden;
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Tabs */
+        .tab-header {
+            display: flex;
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 1.5rem;
+        }
+        
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            color: #64748b;
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        
+        .tab-button:hover {
+            color: var(--primary-blue);
+        }
+        
+        .tab-button.active {
+            color: var(--primary-blue);
+        }
+        
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary-blue);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+        }
+        
+        .loading-overlay.active {
+            display: flex;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e2e8f0;
+            border-top-color: var(--secondary-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1000;
+        }
+        
+        .toast {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            min-width: 300px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .toast-success {
+            border-left: 4px solid #10b981;
+        }
+        
+        .toast-error {
+            border-left: 4px solid #ef4444;
+        }
+        
+        .toast-warning {
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .toast-info {
+            border-left: 4px solid var(--secondary-blue);
+        }
+        
+        /* Mobile Overlay */
+        .mobile-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 900;
+            display: none;
+        }
+        
+        .mobile-overlay.active {
+            display: block;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="h-full flex flex-col">
+            <!-- Logo -->
+            <div class="p-6 border-b border-blue-800">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                        <span class="text-blue-600 font-bold text-lg">CSME</span>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-white text-lg">CF SME</h1>
+                        <p class="text-blue-200 text-xs">Admin Dashboard</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 overflow-y-auto">
+                <div class="space-y-1">
+                    <a href="#dashboard" class="nav-item flex items-center space-x-3 p-3 rounded-lg text-white hover:bg-blue-800/30 active">
+                        <i class="fas fa-tachometer-alt w-6 text-center"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    
+                    <div class="pt-4">
+                        <p class="text-xs uppercase text-blue-300 tracking-wider mb-2 px-3">Manajemen Konten</p>
+                        <a href="#static-pages" class="nav-item flex items-center space-x-3 p-3 rounded-lg text-white hover:bg-blue-800/30">
+                            <i class="fas fa-file-alt w-6 text-center"></i>
+                            <span>Halaman Statis</span>
+                        </a>
+                        <a href="#dynamic-pages" class="nav-item flex items-center space-x-3 p-3 rounded-lg text-white hover:bg-blue-800/30">
+                            <i class="fas fa-newspaper w-6 text-center"></i>
+                            <span>Halaman Dinamis</span>
+                        </a>
+                        <a href="#media" class="nav-item flex items-center space-x-3 p-3 rounded-lg text-white hover:bg-blue-800/30">
+                            <i class="fas fa-images w-6 text-center"></i>
+                            <span>Media Library</span>
+                        </a>
+                    </div>
+                    
+                    <div class="pt-4">
+                        <p class="text-xs uppercase text-blue-300 tracking-wider mb-2 px-3">Klasifikasi</p>
+                        <a href="#categories" class="nav-item flex items-center space-x-3 p-3 rounded-lg text-white hover:bg-blue-800/30">
+                            <i class="fas fa-tags w-6 text-center"></i>
+                            <span>Kategori</span>
+                        </a>
+                        <a href="#tags" class="nav-item flex items-center space-x-3 p-3 rounded-lg text-white hover:bg-blue-800/30">
+                            <i class="fas fa-hashtag w-6 text-center"></i>
+                            <span>Tags</span>
+                        </a>
+                    </div>
+                    
+                    <div class="pt-4">
+                        <p class="text-xs uppercase text-blue-300 tracking-wider mb-2 px-3">Interaksi</p>
+                        <a href="#comments" class="nav-item flex items-center space-x-3 p-3 rounded-lg text-white hover:bg-blue-800/30">
+                            <i class="fas fa-comments w-6 text-center"></i>
+                            <span>Komentar</span>
+                        </a>
+                        <a href="#users" class="nav-item flex items-center space-x-3 p-3 rounded-lg text-white hover:bg-blue-800/30">
+                            <i class="fas fa-users w-6 text-center"></i>
+                            <span>Pengguna</span>
+                        </a>
+                    </div>
+                    
+                    <div class="pt-4">
+                        <p class="text-xs uppercase text-blue-300 tracking-wider mb-2 px-3">Pengaturan</p>
+                        <a href="#settings" class="nav-item flex items-center space-x-3 p-3 rounded-lg text-white hover:bg-blue-800/30">
+                            <i class="fas fa-cog w-6 text-center"></i>
+                            <span>Pengaturan Situs</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+            
+            <!-- User & Logout -->
+            <div class="p-4 border-t border-blue-800">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold" id="user-initial">A</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-white font-medium truncate" id="user-name">Administrator</p>
+                        <p class="text-blue-200 text-xs truncate" id="user-email">admin@cfsme.org</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="w-full flex items-center justify-center space-x-2 p-3 rounded-lg bg-red-600 hover:bg-red-700 transition-colors text-white">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Keluar</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+    
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+    
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Topbar -->
+        <header class="sticky top-0 z-50 bg-white border-b border-gray-200">
+            <div class="flex items-center justify-between px-6 py-4">
+                <div class="flex items-center space-x-4">
+                    <button class="lg:hidden text-gray-700" id="menuToggle">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="text-xl font-bold text-gray-800" id="pageTitle">Dashboard</h1>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <button class="text-gray-600 hover:text-gray-800 relative" id="notificationsBtn">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center" id="notificationCount">0</span>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 hidden z-50" id="notificationsDropdown">
+                            <div class="p-4 border-b border-gray-200">
+                                <h3 class="font-bold text-gray-800">Notifikasi</h3>
+                            </div>
+                            <div class="max-h-64 overflow-y-auto" id="notificationsList">
+                                <!-- Notifications will be loaded here -->
+                            </div>
+                            <div class="p-2 border-t border-gray-200 text-center">
+                                <a href="#" class="text-sm text-blue-600 hover:text-blue-800">Lihat semua</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <button class="flex items-center space-x-3" id="userMenuBtn">
+                            <div class="w-9 h-9 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center">
+                                <span class="text-white font-bold text-sm" id="topUserInitial">A</span>
+                            </div>
+                            <div class="hidden md:block text-left">
+                                <p class="text-sm font-medium text-gray-800" id="topUserName">Administrator</p>
+                                <p class="text-xs text-gray-500">Administrator</p>
+                            </div>
+                            <i class="fas fa-chevron-down text-gray-500 text-sm"></i>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 hidden z-50" id="userMenuDropdown">
+                            <div class="p-4 border-b border-gray-200">
+                                <p class="font-medium text-gray-800" id="menuUserName">Administrator</p>
+                                <p class="text-sm text-gray-500" id="menuUserEmail">admin@cfsme.org</p>
+                            </div>
+                            <div class="p-2">
+                                <a href="#profile" class="block px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                                    <i class="fas fa-user mr-2"></i> Profil
+                                </a>
+                                <button onclick="logout()" class="block w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg">
+                                    <i class="fas fa-sign-out-alt mr-2"></i> Keluar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Content Area -->
+        <div class="p-6" id="contentArea">
+            <!-- Dashboard Content (Default) -->
+            <div id="dashboardContent">
+                <!-- Stats Overview -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="stat-card p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Total Konten</p>
+                                <p class="text-3xl font-bold mt-2" id="totalContent">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-file-alt text-blue-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex items-center text-sm text-gray-600">
+                                <i class="fas fa-arrow-up text-green-500 mr-1"></i>
+                                <span>12% dari bulan lalu</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Komentar Baru</p>
+                                <p class="text-3xl font-bold mt-2" id="newComments">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-comments text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex items-center text-sm text-gray-600">
+                                <i class="fas fa-arrow-down text-red-500 mr-1"></i>
+                                <span>5% dari bulan lalu</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Total Pengunjung</p>
+                                <p class="text-3xl font-bold mt-2" id="totalViews">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-eye text-purple-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex items-center text-sm text-gray-600">
+                                <i class="fas fa-arrow-up text-green-500 mr-1"></i>
+                                <span>24% dari bulan lalu</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Media Files</p>
+                                <p class="text-3xl font-bold mt-2" id="totalMedia">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-images text-yellow-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex items-center text-sm text-gray-600">
+                                <i class="fas fa-arrow-up text-green-500 mr-1"></i>
+                                <span>8% dari bulan lalu</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity & Quick Stats -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Recent Content -->
+                    <div class="lg:col-span-2 content-card p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-xl font-bold text-gray-800">Konten Terbaru</h2>
+                            <div class="flex space-x-2">
+                                <button onclick="navigateTo('static-pages')" class="btn-secondary px-4 py-2 rounded-lg text-sm">
+                                    Halaman Statis
+                                </button>
+                                <button onclick="navigateTo('dynamic-pages')" class="btn-secondary px-4 py-2 rounded-lg text-sm">
+                                    Halaman Dinamis
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Judul</th>
+                                        <th>Tipe</th>
+                                        <th>Status</th>
+                                        <th>Tanggal</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentContentTable">
+                                    <!-- Recent content will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="mt-4 text-center">
+                            <button onclick="loadMoreContent()" class="text-blue-600 hover:text-blue-800 font-medium">
+                                Muat lebih banyak <i class="fas fa-chevron-down ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Stats -->
+                    <div class="content-card p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-6">Statistik Cepat</h2>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i class="fas fa-file-alt text-blue-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">Halaman Statis</p>
+                                        <p class="text-sm text-gray-500" id="staticPagesCount">0</p>
+                                    </div>
+                                </div>
+                                <span class="badge badge-info">Published</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i class="fas fa-newspaper text-green-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">Halaman Dinamis</p>
+                                        <p class="text-sm text-gray-500" id="dynamicPagesCount">0</p>
+                                    </div>
+                                </div>
+                                <span class="badge badge-warning">Draft</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i class="fas fa-comments text-purple-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">Komentar</p>
+                                        <p class="text-sm text-gray-500" id="totalCommentsCount">0</p>
+                                    </div>
+                                </div>
+                                <span class="badge badge-success">Disetujui</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i class="fas fa-users text-yellow-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">Pengguna</p>
+                                        <p class="text-sm text-gray-500" id="totalUsersCount">0</p>
+                                    </div>
+                                </div>
+                                <span class="badge badge-info">Aktif</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="content-card p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">Aksi Cepat</h2>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <button onclick="showCreateModal('static')" class="flex flex-col items-center p-4 bg-blue-50 rounded-xl hover:bg-blue-100 transition-colors">
+                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-3">
+                                <i class="fas fa-file-alt text-blue-600 text-xl"></i>
+                            </div>
+                            <p class="font-medium text-center">Halaman Statis</p>
+                        </button>
+                        
+                        <button onclick="showCreateModal('dynamic')" class="flex flex-col items-center p-4 bg-green-50 rounded-xl hover:bg-green-100 transition-colors">
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-3">
+                                <i class="fas fa-newspaper text-green-600 text-xl"></i>
+                            </div>
+                            <p class="font-medium text-center">Halaman Dinamis</p>
+                        </button>
+                        
+                        <button onclick="navigateTo('media')" class="flex flex-col items-center p-4 bg-purple-50 rounded-xl hover:bg-purple-100 transition-colors">
+                            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-3">
+                                <i class="fas fa-upload text-purple-600 text-xl"></i>
+                            </div>
+                            <p class="font-medium text-center">Unggah Media</p>
+                        </button>
+                        
+                        <button onclick="navigateTo('users')" class="flex flex-col items-center p-4 bg-yellow-50 rounded-xl hover:bg-yellow-100 transition-colors">
+                            <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mb-3">
+                                <i class="fas fa-user-plus text-yellow-600 text-xl"></i>
+                            </div>
+                            <p class="font-medium text-center">Tambah Pengguna</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Other Sections Content (Hidden by default) -->
+            <div id="otherContent" style="display: none;">
+                <!-- Content will be loaded dynamically -->
+            </div>
+        </div>
+    </main>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-container w-full max-w-md">
+            <div class="p-8">
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <span class="text-white font-bold text-2xl">CSME</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800">Login Admin</h2>
+                    <p class="text-gray-600 mt-2">Masuk ke dashboard Center for SME</p>
+                </div>
+                
+                <form id="loginForm">
+                    <div class="space-y-4">
+                        <div class="form-group">
+                            <label class="form-label">Username</label>
+                            <input type="text" id="loginUsername" class="form-input" placeholder="Masukkan username" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="loginPassword" class="form-input" placeholder="Masukkan password" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8">
+                        <button type="submit" class="btn-primary w-full p-3 rounded-lg font-medium">
+                            <span id="loginBtnText">Login</span>
+                            <i class="fas fa-spinner fa-spin ml-2 hidden" id="loginSpinner"></i>
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-gray-500">Default login: admin / admin123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Create/Edit Modal -->
+    <div class="modal-overlay" id="crudModal">
+        <div class="modal-container w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <!-- Modal content will be loaded dynamically -->
+        </div>
+    </div>
+    
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-container w-full max-w-md">
+            <div class="p-8">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800">Konfirmasi Hapus</h2>
+                    <p class="text-gray-600 mt-2" id="deleteMessage">Apakah Anda yakin ingin menghapus data ini?</p>
+                </div>
+                
+                <div class="flex justify-center space-x-4">
+                    <button onclick="hideDeleteModal()" class="btn-secondary px-6 py-3 rounded-lg">
+                        Batal
+                    </button>
+                    <button onclick="confirmDelete()" class="btn-danger px-6 py-3 rounded-lg">
+                        Hapus
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Media Upload Modal -->
+    <div class="modal-overlay" id="mediaModal">
+        <div class="modal-container w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Media Library</h2>
+                    <button onclick="hideMediaModal()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <div class="mb-6">
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-700 mb-2">Unggah File</h3>
+                        <p class="text-gray-500 mb-4">Drag & drop file atau klik untuk memilih</p>
+                        <input type="file" id="fileUpload" multiple class="hidden">
+                        <button onclick="document.getElementById('fileUpload').click()" class="btn-primary px-6 py-3 rounded-lg">
+                            Pilih File
+                        </button>
+                        <p class="text-sm text-gray-500 mt-3">Format yang didukung: JPG, PNG, PDF, DOC, MP4</p>
+                    </div>
+                </div>
+                
+                <div id="mediaGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <!-- Media items will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE_URL = 'https://be.pixelpi.my.id/cfsme';
+        const LOGIN_URL = `${API_BASE_URL}/login/`;
+        
+        // State Management
+        let currentUser = null;
+        let currentSection = 'dashboard';
+        let currentData = {};
+        let currentEditId = null;
+        let currentDeleteId = null;
+        let currentDeleteType = null;
+        
+        // DOM Elements
+        const elements = {
+            sidebar: document.getElementById('sidebar'),
+            mainContent: document.getElementById('mainContent'),
+            mobileOverlay: document.getElementById('mobileOverlay'),
+            menuToggle: document.getElementById('menuToggle'),
+            contentArea: document.getElementById('contentArea'),
+            dashboardContent: document.getElementById('dashboardContent'),
+            otherContent: document.getElementById('otherContent'),
+            pageTitle: document.getElementById('pageTitle'),
+            loginModal: document.getElementById('loginModal'),
+            crudModal: document.getElementById('crudModal'),
+            deleteModal: document.getElementById('deleteModal'),
+            mediaModal: document.getElementById('mediaModal'),
+            loadingOverlay: document.getElementById('loadingOverlay'),
+            toastContainer: document.getElementById('toastContainer')
+        };
+        
+        // Initialize Application
+        function initApp() {
+            checkAuth();
+            setupEventListeners();
+            setupNavigation();
+        }
+        
+        // Authentication
+        function checkAuth() {
+            const userData = localStorage.getItem('cfsme_user');
+            const token = localStorage.getItem('cfsme_token');
+            
+            if (userData && token) {
+                try {
+                    currentUser = JSON.parse(userData);
+                    updateUserUI();
+                    loadDashboard();
+                } catch (e) {
+                    showLoginModal();
+                }
+            } else {
+                showLoginModal();
+            }
+        }
+        
+        function updateUserUI() {
+            if (currentUser) {
+                const initial = currentUser.full_name ? currentUser.full_name.charAt(0) : currentUser.username.charAt(0);
+                document.getElementById('user-initial').textContent = initial;
+                document.getElementById('topUserInitial').textContent = initial;
+                document.getElementById('user-name').textContent = currentUser.full_name || currentUser.username;
+                document.getElementById('topUserName').textContent = currentUser.full_name || currentUser.username;
+                document.getElementById('menuUserName').textContent = currentUser.full_name || currentUser.username;
+                document.getElementById('menuUserEmail').textContent = currentUser.email || 'admin@cfsme.org';
+            }
+        }
+        
+        function showLoginModal() {
+            elements.loginModal.classList.add('active');
+            elements.mainContent.style.display = 'none';
+        }
+        
+        function hideLoginModal() {
+            elements.loginModal.classList.remove('active');
+            elements.mainContent.style.display = 'block';
+        }
+        
+        // Event Listeners
+        function setupEventListeners() {
+            // Mobile menu toggle
+            elements.menuToggle.addEventListener('click', toggleSidebar);
+            elements.mobileOverlay.addEventListener('click', hideSidebar);
+            
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            
+            // Notifications dropdown
+            document.getElementById('notificationsBtn').addEventListener('click', toggleNotifications);
+            document.getElementById('userMenuBtn').addEventListener('click', toggleUserMenu);
+            
+            // Close dropdowns on click outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#notificationsBtn') && !e.target.closest('#notificationsDropdown')) {
+                    document.getElementById('notificationsDropdown').classList.add('hidden');
+                }
+                if (!e.target.closest('#userMenuBtn') && !e.target.closest('#userMenuDropdown')) {
+                    document.getElementById('userMenuDropdown').classList.add('hidden');
+                }
+            });
+            
+            // Escape key to close modals
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    hideAllModals();
+                    hideSidebar();
+                }
+            });
+        }
+        
+        function toggleSidebar() {
+            elements.sidebar.classList.toggle('active');
+            elements.mobileOverlay.classList.toggle('active');
+        }
+        
+        function hideSidebar() {
+            elements.sidebar.classList.remove('active');
+            elements.mobileOverlay.classList.remove('active');
+        }
+        
+        function toggleNotifications() {
+            document.getElementById('notificationsDropdown').classList.toggle('hidden');
+        }
+        
+        function toggleUserMenu() {
+            document.getElementById('userMenuDropdown').classList.toggle('hidden');
+        }
+        
+        // Navigation
+        function setupNavigation() {
+            const navLinks = document.querySelectorAll('.nav-item');
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const href = link.getAttribute('href');
+                    navigateTo(href.substring(1));
+                    
+                    // Update active state
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                    
+                    // Close mobile sidebar
+                    hideSidebar();
+                });
+            });
+        }
+        
+        function navigateTo(section) {
+            currentSection = section;
+            updatePageTitle(section);
+            
+            if (section === 'dashboard') {
+                elements.dashboardContent.style.display = 'block';
+                elements.otherContent.style.display = 'none';
+                loadDashboard();
+            } else {
+                elements.dashboardContent.style.display = 'none';
+                elements.otherContent.style.display = 'block';
+                loadSectionContent(section);
+            }
+        }
+        
+        function updatePageTitle(section) {
+            const titles = {
+                'dashboard': 'Dashboard',
+                'static-pages': 'Halaman Statis',
+                'dynamic-pages': 'Halaman Dinamis',
+                'media': 'Media Library',
+                'categories': 'Kategori',
+                'tags': 'Tags',
+                'comments': 'Komentar',
+                'users': 'Pengguna',
+                'settings': 'Pengaturan Situs'
+            };
+            elements.pageTitle.textContent = titles[section] || 'Dashboard';
+        }
+        
+        // API Functions
+        async function apiRequest(endpoint, method = 'GET', data = null) {
+            showLoading();
+            
+            const headers = {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            };
+            
+            const token = localStorage.getItem('cfsme_token');
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            
+            const config = {
+                method,
+                headers
+            };
+            
+            if (data && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
+                config.body = JSON.stringify(data);
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+                const result = await response.json();
+                
+                hideLoading();
+                
+                if (!response.ok) {
+                    throw new Error(result.message || result.error || 'Terjadi kesalahan');
+                }
+                
+                return result;
+            } catch (error) {
+                hideLoading();
+                showToast(error.message, 'error');
+                throw error;
+            }
+        }
+        
+        // Login Handler
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const loginBtn = document.querySelector('#loginForm button[type="submit"]');
+            const loginSpinner = document.getElementById('loginSpinner');
+            const loginBtnText = document.getElementById('loginBtnText');
+            
+            // Show loading
+            loginBtn.disabled = true;
+            loginSpinner.classList.remove('hidden');
+            loginBtnText.textContent = 'Memproses...';
+            
+            try {
+                const result = await apiRequest('/login/', 'POST', { username, password });
+                
+                if (result.success) {
+                    localStorage.setItem('cfsme_user', JSON.stringify(result.user));
+                    localStorage.setItem('cfsme_token', 'logged_in');
+                    currentUser = result.user;
+                    
+                    updateUserUI();
+                    hideLoginModal();
+                    showToast('Login berhasil!', 'success');
+                    loadDashboard();
+                } else {
+                    throw new Error(result.message || 'Login gagal');
+                }
+            } catch (error) {
+                showToast(error.message, 'error');
+            } finally {
+                // Reset button
+                loginBtn.disabled = false;
+                loginSpinner.classList.add('hidden');
+                loginBtnText.textContent = 'Login';
+            }
+        }
+        
+        // Dashboard Functions
+        async function loadDashboard() {
+            try {
+                // Load stats
+                const [staticPages, dynamicPages, comments, media, users] = await Promise.all([
+                    apiRequest('/static-pages/'),
+                    apiRequest('/dynamic-pages/'),
+                    apiRequest('/comments/'),
+                    apiRequest('/media/'),
+                    apiRequest('/users/')
+                ]);
+                
+                // PERBAIKAN: Pastikan semua data adalah array
+                const staticPagesArray = Array.isArray(staticPages) ? staticPages : [];
+                const dynamicPagesArray = Array.isArray(dynamicPages) ? dynamicPages : [];
+                const commentsArray = Array.isArray(comments) ? comments : [];
+                const mediaArray = Array.isArray(media) ? media : [];
+                const usersArray = Array.isArray(users) ? users : [];
+                
+                // Update stats
+                document.getElementById('totalContent').textContent = 
+                    staticPagesArray.length + dynamicPagesArray.length;
+                
+                document.getElementById('newComments').textContent = commentsArray.length;
+                
+                // PERBAIKAN: Gunakan array yang sudah divalidasi
+                document.getElementById('totalViews').textContent = 
+                    dynamicPagesArray.reduce((sum, page) => {
+                        return sum + (parseInt(page.view_count) || 0);
+                    }, 0);
+                
+                document.getElementById('totalMedia').textContent = mediaArray.length;
+                
+                // Update quick stats
+                document.getElementById('staticPagesCount').textContent = staticPagesArray.length;
+                document.getElementById('dynamicPagesCount').textContent = dynamicPagesArray.length;
+                document.getElementById('totalCommentsCount').textContent = commentsArray.length;
+                document.getElementById('totalUsersCount').textContent = usersArray.length;
+                
+                // Load recent content
+                const recentContent = [...staticPagesArray, ...dynamicPagesArray]
+                    .sort((a, b) => {
+                        const dateA = new Date(a.created_at || 0);
+                        const dateB = new Date(b.created_at || 0);
+                        return dateB - dateA;
+                    })
+                    .slice(0, 5);
+                
+                const recentContentTable = document.getElementById('recentContentTable');
+                recentContentTable.innerHTML = '';
+                
+                recentContent.forEach(item => {
+                    const row = document.createElement('tr');
+                    const type = item.page_type ? 'static' : 'dynamic';
+                    const title = item.title_id || item.title || 'Tanpa Judul';
+                    const status = item.status || 'draft';
+                    const date = item.created_at ? 
+                        new Date(item.created_at).toLocaleDateString('id-ID') : 
+                        'Tanggal tidak tersedia';
+                    
+                    row.innerHTML = `
+                        <td class="font-medium">${title}</td>
+                        <td>
+                            <span class="badge ${type === 'static' ? 'badge-info' : 'badge-success'}">
+                                ${type === 'static' ? 'Statis' : 'Dinamis'}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge ${status === 'published' ? 'badge-success' : 'badge-warning'}">
+                                ${status === 'published' ? 'Published' : 'Draft'}
+                            </span>
+                        </td>
+                        <td class="text-gray-500">${date}</td>
+                        <td>
+                            <button onclick="editItem('${type}-pages', '${item.id || item._id}')" class="text-blue-600 hover:text-blue-800 mr-3">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="deleteItem('${type}-pages', '${item.id || item._id}', '${title.replace(/'/g, "\\'")}')" class="text-red-600 hover:text-red-800">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    recentContentTable.appendChild(row);
+                });
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showToast('Gagal memuat dashboard: ' + error.message, 'error');
+            }
+        }
+        // Section Content Loading
+        async function loadSectionContent(section) {
+            const contentMap = {
+                'static-pages': { endpoint: '/static-pages/', title: 'Halaman Statis', type: 'static' },
+                'dynamic-pages': { endpoint: '/dynamic-pages/', title: 'Halaman Dinamis', type: 'dynamic' },
+                'media': { endpoint: '/media/', title: 'Media Library', type: 'media' },
+                'categories': { endpoint: '/categories/', title: 'Kategori', type: 'category' },
+                'tags': { endpoint: '/tags/', title: 'Tags', type: 'tag' },
+                'comments': { endpoint: '/comments/', title: 'Komentar', type: 'comment' },
+                'users': { endpoint: '/users/', title: 'Pengguna', type: 'user' },
+                'settings': { endpoint: '/settings/', title: 'Pengaturan Situs', type: 'settings' }
+            };
+            
+            const config = contentMap[section];
+            if (!config) return;
+            
+            try {
+                const data = await apiRequest(config.endpoint);
+                currentData[section] = data;
+                renderSectionContent(section, data, config);
+            } catch (error) {
+                elements.otherContent.innerHTML = `
+                    <div class="text-center py-12">
+                        <i class="fas fa-exclamation-circle text-4xl text-red-500 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Gagal Memuat Data</h3>
+                        <p class="text-gray-600">${error.message}</p>
+                        <button onclick="loadSectionContent('${section}')" class="mt-4 btn-primary px-6 py-2 rounded-lg">
+                            Coba Lagi
+                        </button>
+                    </div>
+                `;
+            }
+        }        
+        function renderSettingsContent(settingsData = {}) {
+            // Default settings jika data kosong
+            const defaults = {
+                site_name_id: 'Center for SME',
+                site_name_en: 'Center for SME',
+                site_description_id: 'Pusat pengembangan dan penelitian untuk UMKM Indonesia',
+                site_description_en: 'Research and development center for Indonesian SMEs',
+                contact_email: 'info@centerforsme.org',
+                contact_phone: '+62 21 1234 5678',
+                contact_address: 'Gedung XYZ, Jl. Contoh No. 123, Jakarta',
+                facebook_url: '',
+                twitter_url: '',
+                linkedin_url: '',
+                youtube_url: '',
+                google_analytics_id: '',
+                seo_keywords_id: '',
+                seo_description_id: '',
+                maintenance_mode: false
+            };
+            
+            const data = { ...defaults, ...settingsData };
+            
+            return `
+                <div class="mb-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">Pengaturan Situs</h2>
+                            <p class="text-gray-600 mt-1">Konfigurasi umum website</p>
+                        </div>
+                        <button onclick="showCreateModal('settings')" class="btn-primary px-6 py-3 rounded-lg">
+                            <i class="fas fa-cog mr-2"></i> Edit Pengaturan
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Informasi Dasar -->
+                    <div class="content-card p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Informasi Dasar</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Nama Situs (ID):</span>
+                                <span class="font-medium">${data.site_name_id}</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Nama Situs (EN):</span>
+                                <span class="font-medium">${data.site_name_en}</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Email Kontak:</span>
+                                <span class="font-medium">${data.contact_email}</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Telepon:</span>
+                                <span class="font-medium">${data.contact_phone}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Kontak & Sosial Media -->
+                    <div class="content-card p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Kontak & Sosial Media</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center">
+                                <i class="fas fa-map-marker-alt text-gray-400 w-5 mr-3"></i>
+                                <span class="text-gray-600">${data.contact_address}</span>
+                            </div>
+                            ${data.facebook_url ? `
+                                <div class="flex items-center">
+                                    <i class="fab fa-facebook text-blue-600 w-5 mr-3"></i>
+                                    <a href="${data.facebook_url}" target="_blank" class="text-blue-600 hover:underline">Facebook</a>
+                                </div>
+                            ` : ''}
+                            ${data.twitter_url ? `
+                                <div class="flex items-center">
+                                    <i class="fab fa-twitter text-blue-400 w-5 mr-3"></i>
+                                    <a href="${data.twitter_url}" target="_blank" class="text-blue-600 hover:underline">Twitter</a>
+                                </div>
+                            ` : ''}
+                            ${data.linkedin_url ? `
+                                <div class="flex items-center">
+                                    <i class="fab fa-linkedin text-blue-700 w-5 mr-3"></i>
+                                    <a href="${data.linkedin_url}" target="_blank" class="text-blue-600 hover:underline">LinkedIn</a>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    
+                    <!-- SEO & Analytics -->
+                    <div class="content-card p-6 lg:col-span-2">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">SEO & Analytics</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-gray-600 mb-1">Deskripsi SEO:</p>
+                                <p class="text-gray-800">${data.seo_description_id || 'Belum diatur'}</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-600 mb-1">Keyword SEO:</p>
+                                <p class="text-gray-800">${data.seo_keywords_id || 'Belum diatur'}</p>
+                            </div>
+                            <div class="md:col-span-2">
+                                <p class="text-gray-600 mb-1">Google Analytics ID:</p>
+                                <p class="text-gray-800">${data.google_analytics_id || 'Belum diatur'}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Status Sistem -->
+                    <div class="content-card p-6 lg:col-span-2">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Status Sistem</h3>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600">Mode Maintenance:</p>
+                                <p class="text-sm text-gray-500">Situs akan ditampilkan halaman maintenance jika diaktifkan</p>
+                            </div>
+                            <span class="badge ${data.maintenance_mode ? 'badge-warning' : 'badge-success'}">
+                                ${data.maintenance_mode ? 'Aktif' : 'Nonaktif'}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        function renderSectionContent(section, data, config) {
+            let html = '';
+            
+            // Khusus untuk settings, tampilkan form langsung
+            if (section === 'settings') {
+                // Data settings adalah objek, bukan array
+                html = renderSettingsContent(data);
+            } else {
+                // Untuk section lainnya (array data)
+                // Section header with create button
+                html += `
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-800">${config.title}</h2>
+                                <p class="text-gray-600 mt-1">Total: ${Array.isArray(data) ? data.length : 0} item</p>
+                            </div>
+                            ${section !== 'settings' ? `
+                                <button onclick="showCreateModal('${config.type}')" class="btn-primary px-6 py-3 rounded-lg">
+                                    <i class="fas fa-plus mr-2"></i> Tambah Baru
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                
+                // Data table untuk data array
+                if (!Array.isArray(data) || data.length === 0) {
+                    html += `
+                        <div class="content-card p-8 text-center">
+                            <i class="fas fa-inbox text-4xl text-gray-400 mb-4"></i>
+                            <h3 class="text-xl font-medium text-gray-700 mb-2">Tidak ada data</h3>
+                            <p class="text-gray-500 mb-4">Belum ada ${config.title.toLowerCase()} yang tersedia</p>
+                            <button onclick="showCreateModal('${config.type}')" class="btn-primary px-6 py-2 rounded-lg">
+                                Tambah Data Pertama
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="content-card overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="data-table">
+                                    ${renderTableHeader(section)}
+                                    <tbody>
+                                        ${renderTableRows(section, data)}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            elements.otherContent.innerHTML = html;
+        }
+        
+        function renderTableHeader(section) {
+            const headers = {
+                'static-pages': ['Judul', 'Slug', 'Tipe', 'Status', 'Tanggal', 'Aksi'],
+                'dynamic-pages': ['Judul', 'Tipe Konten', 'Penulis', 'Status', 'Views', 'Aksi'],
+                'media': ['File', 'Nama', 'Tipe', 'Ukuran', 'Tanggal', 'Aksi'],
+                'categories': ['Nama', 'Slug', 'Status', 'Order', 'Parent', 'Aksi'],
+                'tags': ['Nama', 'Slug', 'Jumlah', 'Tanggal', 'Aksi'],
+                'comments': ['Nama', 'Email', 'Konten', 'Status', 'Tanggal', 'Aksi'],
+                'users': ['Username', 'Nama', 'Email', 'Status', 'Login Terakhir', 'Aksi']
+            };
+            
+            const sectionHeaders = headers[section] || ['Data', 'Aksi'];
+            
+            return `
+                <thead>
+                    <tr>
+                        ${sectionHeaders.map(header => `<th>${header}</th>`).join('')}
+                    </tr>
+                </thead>
+            `;
+        }
+        
+        function renderTableRows(section, data) {
+            return data.map(item => {
+                switch(section) {
+                    case 'static-pages':
+                        return `
+                            <tr>
+                                <td class="font-medium">${item.title_id || '-'}</td>
+                                <td class="text-gray-500">${item.slug || '-'}</td>
+                                <td>
+                                    <span class="badge badge-info">${item.page_type || '-'}</span>
+                                </td>
+                                <td>
+                                    <span class="badge ${item.status === 'published' ? 'badge-success' : 'badge-warning'}">
+                                        ${item.status || 'draft'}
+                                    </span>
+                                </td>
+                                <td class="text-gray-500">${new Date(item.created_at).toLocaleDateString('id-ID')}</td>
+                                <td>
+                                    <button onclick="editItem('${section}', '${item.id}')" class="text-blue-600 hover:text-blue-800 mr-3">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteItem('${section}', '${item.id}', '${item.title_id}')" class="text-red-600 hover:text-red-800 mr-3">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    <a href="#" target="_blank" class="text-green-600 hover:text-green-800">
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        `;
+                        
+                    case 'dynamic-pages':
+                        return `
+                            <tr>
+                                <td class="font-medium">${item.title_id || '-'}</td>
+                                <td>
+                                    <span class="badge badge-success">${item.content_type || '-'}</span>
+                                </td>
+                                <td class="text-gray-500">${item.author_name || '-'}</td>
+                                <td>
+                                    <span class="badge ${item.status === 'published' ? 'badge-success' : 'badge-warning'}">
+                                        ${item.status || 'draft'}
+                                    </span>
+                                </td>
+                                <td class="text-gray-500">${item.view_count || 0}</td>
+                                <td>
+                                    <button onclick="editItem('${section}', '${item.id}')" class="text-blue-600 hover:text-blue-800 mr-3">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteItem('${section}', '${item.id}', '${item.title_id}')" class="text-red-600 hover:text-red-800 mr-3">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    <a href="#" target="_blank" class="text-green-600 hover:text-green-800">
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        `;
+                        
+                    case 'media':
+                        return `
+                            <tr>
+                                <td>
+                                    <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                                        ${item.file_type === 'image' 
+                                            ? `<img src="${item.file_url || '#'}" alt="${item.alt_text || ''}" class="w-full h-full object-cover rounded-lg">`
+                                            : `<i class="fas fa-file text-gray-400"></i>`
+                                        }
+                                    </div>
+                                </td>
+                                <td class="font-medium">${item.file_name || '-'}</td>
+                                <td class="text-gray-500">${item.file_type || '-'}</td>
+                                <td class="text-gray-500">${formatFileSize(item.file_size)}</td>
+                                <td class="text-gray-500">${new Date(item.uploaded_at).toLocaleDateString('id-ID')}</td>
+                                <td>
+                                    <button onclick="editItem('${section}', '${item.id}')" class="text-blue-600 hover:text-blue-800 mr-3">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteItem('${section}', '${item.id}', '${item.file_name}')" class="text-red-600 hover:text-red-800">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                        
+                    case 'categories':
+                        return `
+                            <tr>
+                                <td class="font-medium">${item.name_id || '-'}</td>
+                                <td class="text-gray-500">${item.slug || '-'}</td>
+                                <td>
+                                    <span class="badge ${item.is_active ? 'badge-success' : 'badge-danger'}">
+                                        ${item.is_active ? 'Aktif' : 'Nonaktif'}
+                                    </span>
+                                </td>
+                                <td class="text-gray-500">${item.order || 0}</td>
+                                <td class="text-gray-500">${item.parent?.name_id || '-'}</td>
+                                <td>
+                                    <button onclick="editItem('${section}', '${item.id}')" class="text-blue-600 hover:text-blue-800 mr-3">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteItem('${section}', '${item.id}', '${item.name_id}')" class="text-red-600 hover:text-red-800">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                        
+                    case 'tags':
+                        return `
+                            <tr>
+                                <td class="font-medium">${item.name_id || '-'}</td>
+                                <td class="text-gray-500">${item.slug || '-'}</td>
+                                <td class="text-gray-500">${item.static_pages?.length + item.dynamic_pages?.length || 0}</td>
+                                <td class="text-gray-500">${new Date(item.created_at).toLocaleDateString('id-ID')}</td>
+                                <td>
+                                    <button onclick="editItem('${section}', '${item.id}')" class="text-blue-600 hover:text-blue-800 mr-3">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteItem('${section}', '${item.id}', '${item.name_id}')" class="text-red-600 hover:text-red-800">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                        
+                    case 'comments':
+                        return `
+                            <tr>
+                                <td class="font-medium">${item.author_name || '-'}</td>
+                                <td class="text-gray-500">${item.author_email || '-'}</td>
+                                <td class="max-w-xs truncate">${item.content || '-'}</td>
+                                <td>
+                                    <span class="badge ${item.is_approved ? 'badge-success' : 'badge-warning'}">
+                                        ${item.is_approved ? 'Disetujui' : 'Menunggu'}
+                                    </span>
+                                </td>
+                                <td class="text-gray-500">${new Date(item.created_at).toLocaleDateString('id-ID')}</td>
+                                <td>
+                                    <button onclick="editItem('${section}', '${item.id}')" class="text-blue-600 hover:text-blue-800 mr-3">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteItem('${section}', '${item.id}', 'komentar dari ${item.author_name}')" class="text-red-600 hover:text-red-800">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                        
+                    case 'users':
+                        return `
+                            <tr>
+                                <td class="font-medium">${item.username || '-'}</td>
+                                <td class="text-gray-500">${item.full_name || '-'}</td>
+                                <td class="text-gray-500">${item.email || '-'}</td>
+                                <td>
+                                    <span class="badge ${item.is_active ? 'badge-success' : 'badge-danger'}">
+                                        ${item.is_active ? 'Aktif' : 'Nonaktif'}
+                                    </span>
+                                </td>
+                                <td class="text-gray-500">
+                                    ${item.last_login ? new Date(item.last_login).toLocaleDateString('id-ID') : '-'}
+                                </td>
+                                <td>
+                                    <button onclick="editItem('${section}', '${item.id}')" class="text-blue-600 hover:text-blue-800 mr-3">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteItem('${section}', '${item.id}', '${item.username}')" class="text-red-600 hover:text-red-800">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                        
+                    default:
+                        return `<tr><td colspan="6">Data tidak tersedia</td></tr>`;
+                }
+            }).join('');
+        }
+        
+        // CRUD Operations
+        function showCreateModal(type) {
+            currentEditId = null;
+            renderCRUDModal(type);
+            elements.crudModal.classList.add('active');
+        }
+        
+        function editItem(section, id) {
+            currentEditId = id;
+            const data = currentData[section]?.find(item => item.id === id);
+            if (data) {
+                const type = section.split('-')[0];
+                renderCRUDModal(type, data);
+                elements.crudModal.classList.add('active');
+            }
+        }
+        
+        function deleteItem(section, id, name) {
+            currentDeleteId = id;
+            currentDeleteType = section;
+            document.getElementById('deleteMessage').textContent = 
+                `Apakah Anda yakin ingin menghapus "${name}"? Tindakan ini tidak dapat dibatalkan.`;
+            elements.deleteModal.classList.add('active');
+        }
+        
+        function hideDeleteModal() {
+            elements.deleteModal.classList.remove('active');
+            currentDeleteId = null;
+            currentDeleteType = null;
+        }
+        
+        async function confirmDelete() {
+            if (!currentDeleteId || !currentDeleteType) return;
+            
+            try {
+                await apiRequest(`/${currentDeleteType}/${currentDeleteId}/`, 'DELETE');
+                showToast('Data berhasil dihapus', 'success');
+                hideDeleteModal();
+                
+                // Reload current section
+                if (currentSection === 'dashboard') {
+                    loadDashboard();
+                } else {
+                    loadSectionContent(currentSection);
+                }
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        }
+        function renderSettingsForm(data = {}) {
+            return `
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Nama Situs (ID)</label>
+                            <input type="text" name="site_name_id" class="form-input" value="${data.site_name_id || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nama Situs (EN)</label>
+                            <input type="text" name="site_name_en" class="form-input" value="${data.site_name_en || ''}">
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Deskripsi Situs (ID)</label>
+                            <textarea name="site_description_id" class="form-input" rows="2">${data.site_description_id || ''}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Deskripsi Situs (EN)</label>
+                            <textarea name="site_description_en" class="form-input" rows="2">${data.site_description_en || ''}</textarea>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-lg font-bold text-gray-800 mt-6 mb-4">Informasi Kontak</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Email Kontak</label>
+                            <input type="email" name="contact_email" class="form-input" value="${data.contact_email || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Telepon</label>
+                            <input type="text" name="contact_phone" class="form-input" value="${data.contact_phone || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Alamat</label>
+                            <textarea name="contact_address" class="form-input" rows="2">${data.contact_address || ''}</textarea>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-lg font-bold text-gray-800 mt-6 mb-4">Sosial Media</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Facebook URL</label>
+                            <input type="url" name="facebook_url" class="form-input" value="${data.facebook_url || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Twitter URL</label>
+                            <input type="url" name="twitter_url" class="form-input" value="${data.twitter_url || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">LinkedIn URL</label>
+                            <input type="url" name="linkedin_url" class="form-input" value="${data.linkedin_url || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">YouTube URL</label>
+                            <input type="url" name="youtube_url" class="form-input" value="${data.youtube_url || ''}">
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-lg font-bold text-gray-800 mt-6 mb-4">SEO & Analytics</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Google Analytics ID</label>
+                            <input type="text" name="google_analytics_id" class="form-input" value="${data.google_analytics_id || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Keyword SEO (ID)</label>
+                            <input type="text" name="seo_keywords_id" class="form-input" value="${data.seo_keywords_id || ''}" placeholder="pisahkan dengan koma">
+                        </div>
+                        <div class="form-group md:col-span-2">
+                            <label class="form-label">Deskripsi SEO (ID)</label>
+                            <textarea name="seo_description_id" class="form-input" rows="2">${data.seo_description_id || ''}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="maintenance_mode" class="rounded" ${data.maintenance_mode ? 'checked' : ''}>
+                            <span>Mode Maintenance</span>
+                        </label>
+                        <p class="text-sm text-gray-500 mt-1">Aktifkan untuk menampilkan halaman maintenance</p>
+                    </div>
+                </div>
+            `;
+        }
+        function renderCRUDModal(type, data = null) {
+            const isEdit = !!data;
+            const modalContent = document.getElementById('crudModal').querySelector('.modal-container');
+            
+            let formHtml = '';
+            let title = '';
+            
+            switch(type) {
+                case 'static':
+                    title = isEdit ? 'Edit Halaman Statis' : 'Buat Halaman Statis Baru';
+                    formHtml = renderStaticPageForm(data);
+                    break;
+                case 'dynamic':
+                    title = isEdit ? 'Edit Halaman Dinamis' : 'Buat Halaman Dinamis Baru';
+                    formHtml = renderDynamicPageForm(data);
+                    break;
+                case 'media':
+                    title = 'Unggah Media';
+                    formHtml = renderMediaForm(data);
+                    break;
+                case 'category':
+                    title = isEdit ? 'Edit Kategori' : 'Buat Kategori Baru';
+                    formHtml = renderCategoryForm(data);
+                    break;
+                case 'tag':
+                    title = isEdit ? 'Edit Tag' : 'Buat Tag Baru';
+                    formHtml = renderTagForm(data);
+                    break;
+                case 'comment':
+                    title = 'Edit Komentar';
+                    formHtml = renderCommentForm(data);
+                    break;
+                case 'user':
+                    title = isEdit ? 'Edit Pengguna' : 'Buat Pengguna Baru';
+                    formHtml = renderUserForm(data);
+                    break;
+                case 'settings':
+                    title = 'Pengaturan Situs';
+                    formHtml = renderSettingsForm(data);
+                    break;
+            }
+            
+            modalContent.innerHTML = `
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">${title}</h2>
+                        <button onclick="elements.crudModal.classList.remove('active')" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <form id="crudForm" onsubmit="handleFormSubmit(event, '${type}')">
+                        ${formHtml}
+                        
+                        <div class="mt-8 flex justify-end space-x-4">
+                            <button type="button" onclick="elements.crudModal.classList.remove('active')" 
+                                    class="btn-secondary px-6 py-3 rounded-lg">
+                                Batal
+                            </button>
+                            <button type="submit" 
+                                    class="btn-primary px-6 py-3 rounded-lg">
+                                ${isEdit ? 'Update' : 'Simpan'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            
+            // Initialize form with data if editing
+            if (isEdit && data) {
+                setTimeout(() => {
+                    const form = document.getElementById('crudForm');
+                    Object.keys(data).forEach(key => {
+                        const input = form.querySelector(`[name="${key}"]`);
+                        if (input) {
+                            if (input.type === 'checkbox') {
+                                input.checked = data[key];
+                            } else {
+                                input.value = data[key] || '';
+                            }
+                        }
+                    });
+                }, 100);
+            }
+        }
+        
+        function renderStaticPageForm(data) {
+            return `
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Judul (ID)</label>
+                            <input type="text" name="title_id" class="form-input" placeholder="Judul dalam Bahasa Indonesia" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Judul (EN)</label>
+                            <input type="text" name="title_en" class="form-input" placeholder="Judul dalam Bahasa Inggris">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Slug</label>
+                        <input type="text" name="slug" class="form-input" placeholder="nama-halaman" required>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Tipe Halaman</label>
+                            <select name="page_type" class="form-input form-select" required>
+                                <option value="about">Tentang Kami</option>
+                                <option value="contact">Kontak</option>
+                                <option value="aplikasi_digital">Aplikasi Digital</option>
+                                <option value="research_highlight">Research Highlight</option>
+                                <option value="agenda">Agenda</option>
+                                <option value="laporan_tahunan">Laporan Tahunan</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-input form-select" required>
+                                <option value="draft">Draft</option>
+                                <option value="published">Published</option>
+                                <option value="archived">Archived</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Konten (ID)</label>
+                        <textarea name="content_id" class="form-input form-textarea" placeholder="Konten dalam Bahasa Indonesia"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Konten (EN)</label>
+                        <textarea name="content_en" class="form-input form-textarea" placeholder="Konten dalam Bahasa Inggris"></textarea>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Meta Title (ID)</label>
+                            <input type="text" name="meta_title_id" class="form-input" placeholder="Meta title untuk SEO">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Meta Description (ID)</label>
+                            <textarea name="meta_description_id" class="form-input" rows="2" placeholder="Meta description untuk SEO"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="form-group">
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="is_featured" class="rounded">
+                                <span>Featured</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="show_in_menu" class="rounded" checked>
+                                <span>Show in Menu</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="allow_comments" class="rounded">
+                                <span>Allow Comments</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderDynamicPageForm(data) {
+            return `
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Judul (ID)</label>
+                            <input type="text" name="title_id" class="form-input" placeholder="Judul dalam Bahasa Indonesia" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Judul (EN)</label>
+                            <input type="text" name="title_en" class="form-input" placeholder="Judul dalam Bahasa Inggris">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Slug</label>
+                        <input type="text" name="slug" class="form-input" placeholder="nama-halaman" required>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Tipe Konten</label>
+                            <select name="content_type" class="form-input form-select" required>
+                                <option value="buku_saku">Buku Saku</option>
+                                <option value="full_text_report">Full-text Report</option>
+                                <option value="policy_brief">Policy Brief</option>
+                                <option value="opini">Opini</option>
+                                <option value="riset_artikel">Riset Artikel</option>
+                                <option value="knowledge_base">Knowledge Base</option>
+                                <option value="berita">Berita</option>
+                                <option value="artikel">Artikel</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-input form-select" required>
+                                <option value="draft">Draft</option>
+                                <option value="published">Published</option>
+                                <option value="archived">Archived</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Nama Penulis</label>
+                            <input type="text" name="author_name" class="form-input" placeholder="Nama penulis">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Jabatan Penulis</label>
+                            <input type="text" name="author_title" class="form-input" placeholder="Jabatan penulis">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Konten (ID)</label>
+                        <textarea name="content_id" class="form-input form-textarea" placeholder="Konten dalam Bahasa Indonesia"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Konten (EN)</label>
+                        <textarea name="content_en" class="form-input form-textarea" placeholder="Konten dalam Bahasa Inggris"></textarea>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Tanggal Publikasi</label>
+                            <input type="date" name="publication_date" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Waktu Baca (menit)</label>
+                            <input type="number" name="read_time" class="form-input" min="1" value="5">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderCategoryForm(data) {
+            return `
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Nama (ID)</label>
+                            <input type="text" name="name_id" class="form-input" placeholder="Nama dalam Bahasa Indonesia" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nama (EN)</label>
+                            <input type="text" name="name_en" class="form-input" placeholder="Nama dalam Bahasa Inggris">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Slug</label>
+                        <input type="text" name="slug" class="form-input" placeholder="nama-kategori" required>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Parent Kategori</label>
+                            <select name="parent" class="form-input form-select">
+                                <option value="">Tidak ada parent</option>
+                                <!-- Parent categories will be loaded dynamically -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Order</label>
+                            <input type="number" name="order" class="form-input" value="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Deskripsi (ID)</label>
+                        <textarea name="description_id" class="form-input" rows="3" placeholder="Deskripsi dalam Bahasa Indonesia"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Deskripsi (EN)</label>
+                        <textarea name="description_en" class="form-input" rows="3" placeholder="Deskripsi dalam Bahasa Inggris"></textarea>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="is_active" class="rounded" checked>
+                                <span>Aktif</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="show_in_menu" class="rounded" checked>
+                                <span>Tampil di Menu</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderUserForm(data) {
+            return `
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Username</label>
+                            <input type="text" name="username" class="form-input" placeholder="Username" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nama Lengkap</label>
+                            <input type="text" name="full_name" class="form-input" placeholder="Nama lengkap">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-input" placeholder="Email">
+                    </div>
+                    
+                    ${!data ? `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="form-group">
+                                <label class="form-label">Password</label>
+                                <input type="password" name="password" class="form-input" placeholder="Password" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Konfirmasi Password</label>
+                                <input type="password" name="confirm_password" class="form-input" placeholder="Konfirmasi password" required>
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="form-group">
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="is_active" class="rounded" checked>
+                            <span>Aktif</span>
+                        </label>
+                    </div>
+                </div>
+            `;
+        }
+        
+        async function handleFormSubmit(event, type) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            
+            // Handle checkboxes
+            const checkboxes = form.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                data[checkbox.name] = checkbox.checked;
+            });
+            
+            // Validate passwords for user creation
+            if (type === 'user' && !currentEditId) {
+                if (data.password !== data.confirm_password) {
+                    showToast('Password tidak cocok', 'error');
+                    return;
+                }
+            }
+            
+            try {
+                let endpoint = '';
+                let method = 'POST';
+                
+                switch(type) {
+                    case 'static':
+                        endpoint = '/static-pages/';
+                        break;
+                    case 'dynamic':
+                        endpoint = '/dynamic-pages/';
+                        break;
+                    case 'category':
+                        endpoint = '/categories/';
+                        break;
+                    case 'tag':
+                        endpoint = '/tags/';
+                        break;
+                    case 'comment':
+                        endpoint = '/comments/';
+                        break;
+                    case 'user':
+                        endpoint = '/users/';
+                        break;
+                    case 'settings':
+                        endpoint = '/settings/';
+                        method = 'PUT';
+                        break;
+                }
+                
+                if (currentEditId) {
+                    endpoint += `${currentEditId}/`;
+                    method = 'PUT';
+                }
+                
+                await apiRequest(endpoint, method, data);
+                
+                showToast(currentEditId ? 'Data berhasil diupdate' : 'Data berhasil dibuat', 'success');
+                elements.crudModal.classList.remove('active');
+                
+                // Reload current section
+                if (currentSection === 'dashboard') {
+                    loadDashboard();
+                } else {
+                    loadSectionContent(currentSection);
+                }
+                
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        }
+        
+        // Media Management
+        function showMediaModal() {
+            loadMedia();
+            elements.mediaModal.classList.add('active');
+        }
+        
+        function hideMediaModal() {
+            elements.mediaModal.classList.remove('active');
+        }
+        
+        async function loadMedia() {
+            try {
+                const media = await apiRequest('/media/');
+                const mediaGrid = document.getElementById('mediaGrid');
+                mediaGrid.innerHTML = '';
+                
+                media.forEach(item => {
+                    const mediaItem = document.createElement('div');
+                    mediaItem.className = 'bg-gray-50 rounded-lg overflow-hidden border border-gray-200';
+                    mediaItem.innerHTML = `
+                        <div class="aspect-square bg-white flex items-center justify-center">
+                            ${item.file_type === 'image' 
+                                ? `<img src="${item.file_url || '#'}" alt="${item.alt_text || ''}" class="w-full h-full object-cover">`
+                                : `<i class="fas fa-file text-4xl text-gray-400"></i>`
+                            }
+                        </div>
+                        <div class="p-3">
+                            <p class="text-sm font-medium truncate">${item.file_name}</p>
+                            <p class="text-xs text-gray-500">${formatFileSize(item.file_size)}</p>
+                            <div class="flex justify-between mt-2">
+                                <button onclick="selectMedia('${item.id}')" class="text-blue-600 hover:text-blue-800 text-sm">
+                                    <i class="fas fa-check mr-1"></i> Pilih
+                                </button>
+                                <button onclick="deleteItem('media', '${item.id}', '${item.file_name}')" class="text-red-600 hover:text-red-800 text-sm">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    mediaGrid.appendChild(mediaItem);
+                });
+            } catch (error) {
+                console.error('Error loading media:', error);
+            }
+        }
+        
+        function selectMedia(mediaId) {
+            // This function would handle media selection for forms
+            hideMediaModal();
+            showToast('Media dipilih', 'success');
+        }
+        
+        // Utility Functions
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        function showLoading() {
+            elements.loadingOverlay.classList.add('active');
+        }
+        
+        function hideLoading() {
+            elements.loadingOverlay.classList.remove('active');
+        }
+        
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            const icons = {
+                success: 'fas fa-check-circle',
+                error: 'fas fa-exclamation-circle',
+                warning: 'fas fa-exclamation-triangle',
+                info: 'fas fa-info-circle'
+            };
+            
+            toast.innerHTML = `
+                <i class="${icons[type]} text-${type === 'success' ? 'green' : type === 'error' ? 'red' : type === 'warning' ? 'yellow' : 'blue'}-500 mr-3"></i>
+                <span class="flex-1">${message}</span>
+                <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            elements.toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentElement) {
+                        toast.remove();
+                    }
+                }, 300);
+            }, 5000);
+        }
+        
+        function hideAllModals() {
+            elements.loginModal.classList.remove('active');
+            elements.crudModal.classList.remove('active');
+            elements.deleteModal.classList.remove('active');
+            elements.mediaModal.classList.remove('active');
+        }
+        
+        function logout() {
+            if (confirm('Apakah Anda yakin ingin logout?')) {
+                localStorage.removeItem('cfsme_user');
+                localStorage.removeItem('cfsme_token');
+                location.reload();
+            }
+        }
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
